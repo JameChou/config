@@ -1,10 +1,17 @@
 hl.monitor({
   output = "desc:AU Optronics 0xDE95",
   mode = "3840x2160@120",
+  -- mode = "1920x1080@60",
   position = "0x0",
   scale = 1.875,
+  -- scale = 1,
 })
 
+hl.monitor({
+  output = "desc:XMD Mi TV 0x00000001",
+  mode   = "1920x1080@60",
+  mirror = "eDP-1"
+})
 hl.monitor({
   output = "desc:Tianma Microelectronics Ltd. TL160MDMP01",
   mode = "3072x1920@165",

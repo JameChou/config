@@ -32,4 +32,10 @@ hl.config({
   xwayland = {
     force_zero_scaling = true,
   },
+  -- 0.57 默认开启此项；NVIDIA 渲染 + Intel 输出的混合显卡下会过滤出无法导入的 dmabuf 格式，
+  -- 导致 kitty / Firefox 等 GPU 客户端窗口空白，hyprtoolkit 程序（更新/捐赠弹窗）崩溃。
+  -- 恢复 0.56 的默认行为。
+  -- quirks = {
+  --   skip_non_kms_dmabuf_formats = 0,
+  -- },
 })
