@@ -12,6 +12,14 @@ hl.monitor({
   mode   = "1920x1080@60",
   mirror = "eDP-1"
 })
+
+
+hl.monitor({
+  output = "desc: Sony SONY TV 0x01010101",
+  mode   = "1920x1080@60",
+  mirror = "eDP-1"
+})
+
 hl.monitor({
   output = "desc:Tianma Microelectronics Ltd. TL160MDMP01",
   mode = "3072x1920@165",
