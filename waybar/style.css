@@ -53,6 +53,7 @@ tooltip label {
 #pulseaudio,
 #backlight,
 #battery,
+#custom-laptop-keyboard,
 #custom-power {
   opacity: 1;
   color: @module-fg;

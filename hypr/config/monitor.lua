@@ -23,6 +23,10 @@ hl.monitor({
 hl.monitor({
   output = "desc:Tianma Microelectronics Ltd. TL160MDMP01",
   mode = "3072x1920@165",
+  -- cm = "hdr",
+  -- sdrbrightness = 4,
+  -- sdrsaturation = 0.98,
+  bitdepth = 10,
   position = "0x0",
   scale = 1.5,
 })
