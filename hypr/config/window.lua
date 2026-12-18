@@ -15,6 +15,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "typora-disable-auto-hdr",
+  match = { class = "^typora$" },
+  no_auto_hdr = true,
+})
+
+hl.window_rule({
   name = "fix-xwayland-drags",
   match = {
     class = "^$",
