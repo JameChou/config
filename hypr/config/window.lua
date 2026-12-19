@@ -8,6 +8,11 @@ hl.workspace_rule({ workspace = "7", monitor = "desc:ViewSonic Corporation VX278
 hl.workspace_rule({ workspace = "8", monitor = "desc:ViewSonic Corporation VX2780-4K-hd VP9193140917" })
 hl.workspace_rule({ workspace = "9", monitor = "desc:ViewSonic Corporation VX2780-4K-hd VP9193140917" })
 
+hl.workspace_rule({ workspace = "6", monitor = "desc:Stargate Technology HDMI demoset-1" })
+hl.workspace_rule({ workspace = "7", monitor = "desc:Stargate Technology HDMI demoset-1" })
+hl.workspace_rule({ workspace = "8", monitor = "desc:Stargate Technology HDMI demoset-1" })
+hl.workspace_rule({ workspace = "9", monitor = "desc:Stargate Technology HDMI demoset-1" })
+
 hl.window_rule({
   name = "suppress-maximize-events",
   match = { class = ".*" },

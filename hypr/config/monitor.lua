@@ -46,3 +46,11 @@ hl.monitor({
   position = "auto",
   scale = 1.5,
 })
+
+
+hl.monitor({
+  output = "desc:Stargate Technology HDMI demoset-1",
+  mode = "3840x2160@60",
+  position = "auto",
+  scale = 1.5,
+})
