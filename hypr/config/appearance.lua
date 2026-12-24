@@ -1,11 +1,22 @@
+local state_home = os.getenv("XDG_STATE_HOME")
+if not state_home or state_home == "" then
+  state_home = os.getenv("HOME") .. "/.local/state"
+end
+local load_theme = loadfile(state_home .. "/desktop-theme/current/hyprland.lua")
+local theme = load_theme and load_theme() or {
+  active_border = "rgba(9962b7ee)",
+  inactive_border = "rgba(595959aa)",
+  shadow = "rgba(1a1a1aee)",
+}
+
 hl.config({
   general = {
     gaps_in = 2,
     gaps_out = 0,
     border_size = 1,
     col = {
-      active_border = "rgba(9962b7ee)",
-      inactive_border = "rgba(595959aa)",
+      active_border = theme.active_border,
+      inactive_border = theme.inactive_border,
     },
     resize_on_border = false,
     allow_tearing = false,
@@ -20,7 +31,7 @@ hl.config({
       enabled = true,
       range = 4,
       render_power = 3,
-      color = "rgba(1a1a1aee)",
+      color = theme.shadow,
     },
     blur = {
       enabled = true,

@@ -30,6 +30,8 @@ hl.bind(mainMod .. " + CONTROL + K", hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("killall waybar || waybar"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/scripts/laptop-keyboard.sh toggle"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + SHIFT + T",
+  hl.dsp.exec_cmd([["$HOME/Documents/config/scripts/desktop-theme" toggle]]))
 
 hl.bind(mainMod .. " + comma", hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + period", hl.dsp.focus({ workspace = "m+1" }))

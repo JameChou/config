@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES = ROOT / "themes"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "desktop-theme"
+CURRENT = STATE / "current"
+LABELS = {
+    "default": "Default (Catppuccin Mocha / Kanagawa)",
+    "gruvbox-dark": "Gruvbox Dark",
+}
+LINKS = {
+    ROOT / "waybar/theme-active.css": "waybar.css",
+    ROOT / "kitty/active-theme.conf": "kitty.conf",
+    ROOT / "hypr/theme-colors.local.conf": "hyprlock.conf",
+}
+
+
+def current_theme():
+    try:
+        target = CURRENT.readlink()
+    except FileNotFoundError:
+        return "default"
+    if target.name not in LABELS or (STATE / target).resolve() != (THEMES / target.name).resolve():
+        raise ValueError(f"Unexpected theme link: {CURRENT} → {target}")
+    return target.name
+
+
+def link_to(link, target):
+    if link.is_symlink() and link.readlink() == target:
+        return
+    if not link.is_symlink() and link.exists():
+        raise FileExistsError(f"Move the existing file before initializing themes: {link}")
+    with tempfile.TemporaryDirectory(dir=link.parent, prefix=".desktop-theme-") as temp:
+        pending = Path(temp) / "link"
+        pending.symlink_to(target)
+        pending.replace(link)
+
+
+def select_theme(name):
+    profile = THEMES / name
+    for filename in (*LINKS.values(), "hyprland.lua", "nvim-colorscheme"):
+        if not (profile / filename).is_file():
+            raise FileNotFoundError(f"Theme file missing: {profile / filename}")
+    for link, filename in LINKS.items():
+        link_to(link, CURRENT / filename)
+    link_to(CURRENT, profile)
+
+
+def refresh_desktop():
+    failures = []
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        try:
+            result = subprocess.run(["hyprctl", "reload"], capture_output=True, text=True, timeout=5)
+            if result.returncode or result.stdout.strip() != "ok":
+                failures.append(f"Hyprland: {(result.stderr or result.stdout).strip() or result.returncode}")
+        except (OSError, subprocess.TimeoutExpired) as error:
+            failures.append(f"Hyprland: {error}")
+    for process, sig in (("waybar", "USR2"), ("kitty", "USR1")):
+        result = subprocess.run(["pkill", f"-{sig}", "-u", str(os.getuid()), "-x", process], check=False)
+        if result.returncode not in (0, 1):
+            failures.append(f"Could not reload {process} (pkill exit {result.returncode})")
+    return failures
+
+
+def main():
+    cli = argparse.ArgumentParser(description="Switch desktop themes manually.")
+    commands = cli.add_subparsers(dest="command", required=True)
+    for name in ("init", "toggle", "list"):
+        commands.add_parser(name)
+    commands.add_parser("set").add_argument("theme", choices=LABELS)
+    commands.add_parser("status").add_argument("--json", action="store_true")
+    args = cli.parse_args()
+
+    try:
+        if args.command == "list":
+            print(*LABELS, sep="\n")
+            return 0
+        if args.command == "status":
+            theme = current_theme()
+            print(json.dumps({"tooltip": f"Theme: {LABELS[theme]}"}) if args.json else theme)
+            return 0
+
+        STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with (STATE / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            theme = current_theme()
+            if args.command == "set":
+                theme = args.theme
+            elif args.command == "toggle":
+                themes = list(LABELS)
+                theme = themes[(themes.index(theme) + 1) % len(themes)]
+            select_theme(theme)
+            if args.command == "init":
+                return 0
+            failures = refresh_desktop()
+        print(theme)
+        for failure in failures:
+            print(f"Theme saved. {failure}", file=sys.stderr)
+        return bool(failures)
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
