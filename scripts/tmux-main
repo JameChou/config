@@ -1,0 +1,7 @@
+#!/bin/sh
+
+if tmux has-session -t '=main' 2>/dev/null; then
+    exec tmux new-window -t 'main:' \; attach-session -t '=main'
+fi
+
+exec tmux new-session -A -s main

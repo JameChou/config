@@ -3,7 +3,8 @@ local fileManager = "dolphin"
 local menu = "rofi"
 local mainMod = "SUPER"
 
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal .. " tmux new-session -A -s main"))
+hl.bind(mainMod .. " + RETURN",
+  hl.dsp.exec_cmd(terminal .. [[ "$HOME/Documents/config/scripts/tmux-main"]]))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- hl.dsp.window.kill() -> force killing the session of window

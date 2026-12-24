@@ -1,469 +1,202 @@
 @import "theme.css";
 @import "theme-active.css";
 
-/* ───────────────────────────────────────────────────────────────┤ global ├───
-*/
 * {
   min-height: 0;
-  border: none;
   margin: 0;
   padding: 0;
+  border: none;
+  font-family: "JetBrainsMono Nerd Font", "PingFang SC", sans-serif;
+  font-size: 12px;
 }
 
-/* ──────────────────────────────────────────────────────────┤ drop shadow ├───
-*/
 window#waybar {
-  background: @shadow;
-}
-
-/* ───────────────────────────────────────────────────────────┤ background ├───
-*/
-window#waybar > box {
   background: @main-bg;
-  margin: 2px;
-}
-
-/* ─────────────────────────────────────────────────────────────┤ tooltips ├───
-*/
-tooltip {
-  background: @main-bg;
-  border: 1.5px solid @main-br;
-  border-radius: 8px;
-}
-
-tooltip label {
   color: @main-fg;
-  margin: -1.5px 3px;
 }
 
-/* ──────────────────────────────────────────────────────────────┤ general ├───
-*/
+window#waybar > box {
+  margin: 0 7px;
+  border-bottom: 1px solid alpha(@main-br, 0.14);
+}
+
+.modules-left,
+.modules-right {
+  margin: 1px 0;
+}
+
+.module:not(image) {
+  padding: 0 5px;
+}
+
 #custom-theme,
-#workspaces,
-#network,
-#window,
-#custom-temperature,
-#memory,
-#cpu,
-#idle_inhibitor,
-#clock,
-#custom-wifi,
-#bluetooth,
-#custom-update,
-#mpris,
-#pulseaudio,
-#backlight,
-#battery,
+#custom-tools,
 #custom-laptop-keyboard,
 #custom-power {
-  opacity: 1;
-  color: @module-fg;
-  padding: 0 4px;
+  min-width: 16px;
+  border-radius: 5px;
 }
 
-#custom-left1,
-#custom-left2,
-#custom-left3,
-#custom-left4,
-#custom-left5,
-#custom-left6,
-#custom-left7,
-#custom-left8 {
-  margin-bottom: 0;
-  text-shadow: -2px 0 2px rgba(0, 0, 0, 0.5);
-}
-
-#custom-right1,
-#custom-right2,
-#custom-right3,
-#custom-right4,
-#custom-right5 {
-  margin-bottom: 0;
-  padding-right: 3px;
-  text-shadow: 2px 0 2px rgba(0, 0, 0, 0.5);
-}
-
-/* ───────────────────────────────────────────────────────┤ theme switcher ├───
-*/
 #custom-theme {
-  background: @main-bg;
-}
-
-#custom-theme:hover {
-  color: @hover-fg;
-}
-
-/* ───────────────────────────────────────────────────────────┤ workspaces ├───
-*/
-#custom-left1 {
-  color: @workspaces;
-  background: @main-bg;
-  margin-bottom: 0;
-  padding-left: 2px;
-}
-
-#workspaces {
+  margin: 1px 2px 1px 0;
+  color: @active-bg;
   background: @workspaces;
 }
 
-#workspaces button {
-  color: @module-fg;
-  border-radius: 8px;
-  box-shadow: none;
-  margin: 2px 0;
-  padding: 0 2px;
-  transition: none;
+#workspaces {
+  margin: 1px 3px 1px 0;
+  background: @workspaces;
+  border-radius: 5px;
 }
 
-#workspaces button:hover {
-  color: @hover-fg;
-  background: @hover-bg;
-  text-shadow: none;
+#workspaces button {
+  min-width: 13px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: alpha(@main-fg, 0.72);
 }
 
 #workspaces button.active {
-  color: @active-fg;
   background: @active-bg;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
-  box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.4);
-  margin: 2px;
-  padding: 0 6px;
-}
-
-#custom-right1 {
-  color: @workspaces;
-  background: @main-bg;
-  text-shadow: 3px 0 2px rgba(0, 0, 0, 0.4);
-  margin-bottom: 0;
-}
-
-/* ──────────────────────────────────────────────────────────┤ temperature ├───
-*/
-#custom-paddc {
-  padding-right: 22px;
-}
-
-#custom-left2 {
-  color: @temperature;
-  background: @main-bg;
-  padding-left: 3px;
-}
-
-#custom-temperature {
-  background: @temperature;
-  padding: 0 0 0 1px;
-}
-
-/* ───────────────────────────────────────────────────────────────┤ memory ├───
-*/
-#custom-left3 {
-  color: @memory;
-  background: @temperature;
-  padding-left: 3px;
-}
-
-#memory {
-  background: @memory;
-  padding: 0 0 0 1px;
-}
-
-#memory.warning {
-  color: @warning;
-}
-
-#memory.critical {
-  color: @critical;
-}
-
-/* ──────────────────────────────────────────────────────────────────┤ cpu ├───
-*/
-#custom-left4 {
-  color: @cpu;
-  background: @memory;
-  padding-left: 3px;
-}
-
-#cpu {
-  background: @cpu;
-}
-
-#custom-leftin1 {
-  color: @cpu;
-  margin-bottom: -1px;
-}
-
-/* ──────────────────────────────────────────────────────────┤ distro icon ├───
-*/
-#custom-left5 {
-  color: @distro-bg;
-  background: @main-bg;
-  text-shadow: none;
-  margin-bottom: -2px;
-  padding-left: 3px;
-}
-
-#custom-distro {
-  color: @distro-fg;
-  background: @distro-bg;
-  margin: 0 -1px -2px 0;
-  padding: 0 0 0 3px;
-  text-shadow: 0 0 1.5px rgba(0, 0, 0, 1);
-}
-
-#custom-right2 {
-  color: @distro-bg;
-  background: @main-bg;
-  text-shadow: none;
-  margin-bottom: -2px;
-}
-
-/* ─────────────────────────────────────────────────────────────────┤ time ├───
-*/
-#custom-rightin1 {
-  color: @time;
-  margin-bottom: -1px;
-}
-
-#idle_inhibitor {
-  background: @time;
-  padding: 0 0 0 7px;
-}
-
-#idle_inhibitor:hover {
-  color: @hover-fg;
-}
-
-#clock.time {
-  background: @time;
-  margin-left: -2px;
-  padding: 0 3px 0 0;
-}
-
-#custom-right3 {
-  color: @time;
-  background: @date;
-}
-
-/* ─────────────────────────────────────────────────────────────────┤ date ├───
-*/
-#clock.date {
-  background: @date;
-}
-
-#clock.date:hover {
-  color: @hover-fg;
-}
-
-#custom-right4 {
-  color: @date;
-  background: @tray;
-}
-
-/* ────────────────────────────────────────────────────────────────┤ wi-fi ├───
-*/
-#custom-wifi {
-  background: @tray;
-  padding: 0 8px 0 5px;
-}
-
-#custom-wifi:hover {
-  color: @hover-fg;
-}
-
-/* ────────────────────────────────────────────────────────────┤ bluetooth ├───
-*/
-#bluetooth {
-  background: @tray;
-  padding-right: 5px;
-}
-
-#bluetooth:hover {
-  color: @hover-fg;
-}
-
-/* ────────────────────────────────────────────────────────┤ system update ├───
-*/
-#custom-update {
-  padding-right: 8px;
-  background: @tray;
-}
-
-#custom-update:hover {
-  color: @hover-fg;
-}
-
-#custom-right5 {
-  color: @tray;
-  background: @main-bg;
-}
-
-/* ───────────────────────────────────────────────────────────┤ media info ├───
-*/
-#mpris {
-  background: @main-bg;
-  padding: 0 8px 0;
-}
-
-#mpris:hover {
-  color: @hover-fg;
-}
-
-/* ────────────────────────────────────────────────────────┤ output device ├───
-*/
-#custom-left6 {
-  color: @pulseaudio;
-  background: @main-bg;
-  padding-left: 3px;
-}
-
-#pulseaudio {
-  background: @pulseaudio;
-}
-
-#pulseaudio:hover {
-  color: @hover-fg;
-}
-
-/* ───────────────────────────────────────────────────────────┤ brightness ├───
-*/
-#custom-left7 {
-  color: @backlight;
-  background: @pulseaudio;
-  padding-left: 2px;
-}
-
-#backlight {
-  background: @backlight;
-}
-
-/* ──────────────────────────────────────────────────────────────┤ battery ├───
-*/
-#custom-left8 {
-  color: @battery;
-  background: @backlight;
-  padding-left: 2px;
-}
-
-#battery {
-  color: @module-fg;
-  background: @battery;
-}
-
-#battery.warning {
-  color: @warning;
-}
-
-#battery.critical {
-  color: @critical;
-}
-
-#battery.charging {
-  color: @charging;
-}
-
-/* ─────────────────────────────────────────────────────────┤ power button ├───
-*/
-#custom-leftin2 {
-  color: @battery;
-  background: @main-bg;
-  margin-bottom: -1px;
-}
-
-#custom-power {
-  color: @main-bg;
-  background: @power;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
-  box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.6);
-  border-radius: 10px;
-  margin: 2px 4px 2px 0;
-  padding: 0 6px 0 9px;
-}
-
-#custom-power:hover {
-  color: @hover-fg;
-  background: @hover-bg;
-  text-shadow: none;
-  box-shadow: none;
-}
-
-/* ───────────────────────────────────────────────────────────┤ font sizes ├───
-*/
-/*
-  NOTE: Be careful when changing font sizes, as they can affect alignment.
-
-  Try adjusting whole numbers first, then refine with decimals.
-
-  If you increase or decrease a value, make the same change to all properties
-  in this section to keep the layout consistent.
-*/
-
-* {
-  font-family: "JetBrainsMono Nerd Font";
-  font-size: 10px;
+  color: @active-fg;
   font-weight: bold;
 }
 
-tooltip label,
-#window label,
+#workspaces button.urgent {
+  background: @critical;
+  color: @active-fg;
+}
+
+#window {
+  color: alpha(@main-fg, 0.76);
+}
+
+#window image {
+  margin-right: 5px;
+}
+
+window#waybar.empty #window {
+  padding: 0;
+}
+
+#clock {
+  margin: 2px 0;
+  padding: 0 10px;
+  border-radius: 5px;
+  background: @time;
+  font-weight: bold;
+}
+
+#clock .calendar-today {
+  color: @active-bg;
+}
+
+#mpris,
+#tray,
+#network,
+#pulseaudio,
+#backlight,
+#battery {
+  margin: 1px 0;
+  border-radius: 5px;
+}
+
 #mpris {
-  font-weight: normal;
+  color: alpha(@main-fg, 0.76);
 }
 
-/* ──────────────────────────────────────────────────┤ left & right arrows ├───
-*/
-#custom-left1,
-#custom-left2,
-#custom-left3,
-#custom-left4,
-#custom-left5,
-#custom-left6,
-#custom-left7,
-#custom-left8,
-#custom-right1,
-#custom-right2,
-#custom-right3,
-#custom-right4,
-#custom-right5 {
-  font-size: 14.68px;
+#tray {
+  padding: 0 4px;
 }
 
-/* ─────────────────────────────────────────────────┤ left & right inverse ├───
-*/
-#custom-leftin1,
-#custom-leftin2,
-#custom-rightin1 {
-  font-size: 15.5px;
+#tools {
+  margin: 1px 0;
+  background: @workspaces;
+  border-radius: 5px;
 }
 
-/* ──────────────────────────────────────────────────────────┤ distro icon ├───
-*/
-#custom-distro {
-  font-size: 14.6px;
+#tools .drawer-child {
+  color: alpha(@main-fg, 0.86);
 }
 
-#custom-left5,
-#custom-right2 {
-  font-size: 15.68px;
+#tools.expanded #custom-tools,
+#idle_inhibitor.activated,
+#bluetooth.connected {
+  color: @active-bg;
 }
 
-/*
-  Adjust these properties as well to keep the design consistent.
-*/
-
-/* ───────────────────────────────────────────────────────────┤ workspaces ├───
-*/
-#workspaces button {
-  border-radius: 8px;
-  padding: 0 2px;
+#privacy {
+  margin: 1px 0;
 }
 
-#workspaces button.active {
-  padding: 0 6px;
+#privacy-item {
+  padding: 0 3px;
+  background: @warning;
+  color: @active-fg;
+  border-radius: 5px;
 }
 
-/* ─────────────────────────────────────────────────────────┤ power button ├───
-*/
+#battery {
+  padding: 0 7px;
+  background: @workspaces;
+  font-weight: bold;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: @charging;
+}
+
+#cpu.warning,
+#memory.warning,
+#disk.warning,
+#battery.warning:not(.charging),
+#network.linked,
+#custom-laptop-keyboard.disabled {
+  color: @warning;
+}
+
+#cpu.critical,
+#memory.critical,
+#disk.critical,
+#custom-temperature.critical,
+#battery.critical:not(.charging),
+#network.disconnected,
 #custom-power {
-  border-radius: 10px;
-  padding: 0 6px 0 9px;
+  color: @critical;
+}
+
+#pulseaudio.muted,
+#bluetooth.disabled,
+#custom-temperature.unavailable {
+  color: alpha(@main-fg, 0.6);
+}
+
+#workspaces button:hover:not(.active):not(.urgent),
+#custom-theme:hover,
+#custom-tools:hover,
+#mpris:hover,
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#bluetooth:hover,
+#idle_inhibitor:hover,
+#custom-update:hover,
+#custom-laptop-keyboard:hover,
+#custom-power:hover {
+  background-color: @hover-bg;
+}
+
+tooltip {
+  background: @main-bg;
+  border: 1px solid alpha(@main-br, 0.25);
+  border-radius: 6px;
+}
+
+tooltip label {
+  padding: 6px 8px;
+  color: @main-fg;
 }

@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 
-config="$HOME/.config/rofi/power-menu.rasi"
-
-actions=$(echo -e "  Lock\n  Shutdown\n  Reboot\n  Suspend\n  Hibernate\n󰞘  Logout")
-
-# Display logout menu
-selected_option=$(echo -e "$actions" | rofi -dmenu -i -config "${config}" || pkill -x rofi)
+selected_option=$(printf '%s\n' '  Lock' '  Shutdown' '  Reboot' '  Suspend' '  Hibernate' '󰞘  Logout' |
+  rofi -dmenu -i -p "电源") || exit 0
 
 # Perform actions based on the selected option
 case "$selected_option" in
 *Lock)
-  loginctl lock-session
+  exec hyprlock
   ;;
 *Shutdown)
   systemctl poweroff

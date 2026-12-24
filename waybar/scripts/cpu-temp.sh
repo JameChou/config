@@ -53,15 +53,15 @@ temp=$(echo "$temp_info" | awk '{print $1}')
 temp_f=$(echo "$temp_info" | awk '{print $2}')
 thermo_icon=$(get_temperature_icon "$temp")
 
-# high temp warning
-if [ "$temp" == "--" ] || [ "$temp" -ge 80 ]; then
-  text_output="<span color='#f38ba8'>${thermo_icon} ${temp}°C</span>"
+if [ "$temp" = "--" ]; then
+  class=unavailable
+elif [ "$temp" -ge 80 ]; then
+  class=critical
 else
-  text_output="${thermo_icon} ${temp}°C"
+  class=normal
 fi
 
-tooltip=":: ${model}\n"
-tooltip+="Clock Speed: ${cpu_frequency}\nTemperature: ${temp_f}°F"
+tooltip="${model}\n时钟频率 ${cpu_frequency}\n温度 ${temp}°C / ${temp_f}°F"
 
 # module and tooltip
-echo "{\"text\": \"$text_output\", \"tooltip\": \"$tooltip\"}"
+printf '{"text":"%s %s°C","tooltip":"%s","class":"%s"}\n' "$thermo_icon" "$temp" "$tooltip" "$class"

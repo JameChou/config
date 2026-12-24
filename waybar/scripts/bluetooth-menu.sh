@@ -3,9 +3,6 @@
 # Author: Jesse Mirabel (@sejjy)
 # GitHub: https://github.com/sejjy/mechabar
 
-# Rofi config
-config="$HOME/.config/rofi/bluetooth-menu.rasi"
-
 # Rofi window override
 override_disabled="mainbox { children: [ textbox-custom, listview ]; } listview { lines: 1; padding: 6px 6px 8px; }"
 
@@ -48,9 +45,9 @@ while true; do
   bluetooth_status=$(bluetoothctl show | grep "Powered:" | awk '{print $2}')
 
   if [[ "$bluetooth_status" == "yes" ]]; then
-    selected_option=$(echo -e "$options" | rofi -dmenu -i -selected-row 1 -config "${config}" -p " " || pkill -x rofi)
+    selected_option=$(printf '%s\n' "$options" | rofi -dmenu -i -p "蓝牙") || exit 0
   else
-    selected_option=$(echo -e "$option" | rofi -dmenu -i -selected-row 1 -config "${config}" -theme-str "${override_disabled}" -p " " || pkill -x rofi)
+    selected_option=$(printf '%s\n' "$option" | rofi -dmenu -i -theme-str "$override_disabled" -p "蓝牙") || exit 0
   fi
 
   # Exit if no option is selected
@@ -73,8 +70,7 @@ while true; do
     exit
     ;;
   *"Scan for devices")
-    notify-send "Press '?' to show help." -i "package-installed-outdated"
-    kitty --title '󰂱  Bluetooth TUI' bash -c "bluetui" # Launch bluetui
+    bluetoothctl --timeout 6 scan on >/dev/null 2>&1
     ;;
   *)
     # Extract device name
