@@ -2,4 +2,8 @@
 tmux/plugins
 .nvimlog
 yazi/plugins
+/hypr/theme-colors.local.conf
+/kitty/active-theme.conf
+/tmux/theme-active.conf
+/waybar/theme-active.css
 

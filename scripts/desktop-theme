@@ -4,6 +4,8 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +23,7 @@ LINKS = {
     ROOT / "waybar/theme-active.css": "waybar.css",
     ROOT / "kitty/active-theme.conf": "kitty.conf",
     ROOT / "hypr/theme-colors.local.conf": "hyprlock.conf",
+    ROOT / "tmux/theme-active.conf": "tmux.conf",
 }
 
 
@@ -47,12 +50,99 @@ def link_to(link, target):
 
 def select_theme(name):
     profile = THEMES / name
-    for filename in (*LINKS.values(), "hyprland.lua", "nvim-colorscheme"):
+    for filename in (
+        *LINKS.values(),
+        "hyprland.lua",
+        "nvim-colorscheme",
+        "prompt.omp.json",
+        "fcitx5-theme",
+    ):
         if not (profile / filename).is_file():
             raise FileNotFoundError(f"Theme file missing: {profile / filename}")
     for link, filename in LINKS.items():
         link_to(link, CURRENT / filename)
     link_to(CURRENT, profile)
+
+
+def configure_fcitx5():
+    fcitx = shutil.which("fcitx5-remote")
+    if not fcitx:
+        return []
+
+    try:
+        name = (CURRENT / "fcitx5-theme").read_text(encoding="utf-8").strip()
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", name):
+            raise ValueError(f"Invalid theme name: {name}")
+        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        installed = data_home / "fcitx5/themes" / name
+        bundled = ROOT / "fcitx5/themes" / name
+        if (bundled / "theme.conf").is_file() and not (installed / "theme.conf").is_file():
+            installed.parent.mkdir(parents=True, exist_ok=True)
+            link_to(installed, bundled)
+
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        config = (config_home / "fcitx5/conf/classicui.conf").resolve()
+        previous = config.read_text(encoding="utf-8") if config.exists() else ""
+        options, separator, sections = previous.partition("\n[")
+        for key in ("Theme", "DarkTheme"):
+            options, count = re.subn(rf"^{key}[ \t]*=.*$", f"{key}={name}", options, flags=re.MULTILINE)
+            if not count:
+                options = f"{key}={name}\n" + options
+        updated = options + separator + sections
+        if updated != previous:
+            config.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=config.parent, prefix=".desktop-theme-") as temp:
+                pending = Path(temp) / "classicui.conf"
+                pending.write_text(updated, encoding="utf-8")
+                pending.chmod(0o600)
+                pending.replace(config)
+
+        running = subprocess.run([fcitx, "--check"], capture_output=True, timeout=5)
+        if running.returncode == 0:
+            result = subprocess.run(
+                ["busctl", "--user", "call", "org.fcitx.Fcitx5", "/controller",
+                 "org.fcitx.Fcitx.Controller1", "ReloadAddonConfig", "s", "classicui"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode:
+                message = (result.stderr or result.stdout).strip()
+                return [f"Fcitx5: {message or result.returncode}"]
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        return [f"Fcitx5: {error}"]
+    return []
+
+
+def refresh_tmux():
+    tmux = shutil.which("tmux")
+    if not tmux:
+        return []
+
+    socket_dir = Path(os.environ.get("TMUX_TMPDIR") or "/tmp") / f"tmux-{os.getuid()}"
+    sockets = set(socket_dir.glob("*"))
+    active = os.environ.get("TMUX")
+    if active:
+        sockets.add(Path(active.split(",", 1)[0]))
+
+    failures = []
+    for socket in sorted(sockets):
+        if not socket.is_socket():
+            continue
+        try:
+            result = subprocess.run(
+                [tmux, "-N", "-S", str(socket), "source-file", str(CURRENT / "tmux.conf")],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode:
+                message = (result.stderr or result.stdout).strip()
+                if "no server running" not in message and "Connection refused" not in message:
+                    failures.append(f"tmux ({socket.name}): {message or result.returncode}")
+        except (OSError, subprocess.TimeoutExpired) as error:
+            failures.append(f"tmux ({socket.name}): {error}")
+    return failures
 
 
 def refresh_desktop():
@@ -68,7 +158,7 @@ def refresh_desktop():
         result = subprocess.run(["pkill", f"-{sig}", "-u", str(os.getuid()), "-x", process], check=False)
         if result.returncode not in (0, 1):
             failures.append(f"Could not reload {process} (pkill exit {result.returncode})")
-    return failures
+    return failures + refresh_tmux()
 
 
 def main():
@@ -99,13 +189,14 @@ def main():
                 themes = list(LABELS)
                 theme = themes[(themes.index(theme) + 1) % len(themes)]
             select_theme(theme)
-            if args.command == "init":
-                return 0
-            failures = refresh_desktop()
-        print(theme)
+            failures = configure_fcitx5()
+            if args.command != "init":
+                failures += refresh_desktop()
+        if args.command != "init":
+            print(theme)
         for failure in failures:
             print(f"Theme saved. {failure}", file=sys.stderr)
-        return bool(failures)
+        return bool(failures) and args.command != "init"
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1

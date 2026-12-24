@@ -15,7 +15,7 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=12'
 # load omz
 source $ZSH/oh-my-zsh.sh
 eval "$(zoxide init zsh)"
-eval "$(oh-my-posh init zsh --config ~/Documents/config/oh-my-posh/themes/catppuccin.omp.json)"
+source "$HOME/Documents/config/oh-my-posh/desktop-theme.zsh"
 # eval "$(starship init zsh)"
 export EDITOR=nvim
 
