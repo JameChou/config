@@ -24,6 +24,7 @@ LINKS = {
     ROOT / "kitty/active-theme.conf": "kitty.conf",
     ROOT / "hypr/theme-colors.local.conf": "hyprlock.conf",
     ROOT / "tmux/theme-active.conf": "tmux.conf",
+    ROOT / "yazi/theme.toml": "yazi.toml",
 }
 
 
@@ -56,6 +57,7 @@ def select_theme(name):
         "nvim-colorscheme",
         "prompt.omp.json",
         "fcitx5-theme",
+        "yazi.toml",
     ):
         if not (profile / filename).is_file():
             raise FileNotFoundError(f"Theme file missing: {profile / filename}")

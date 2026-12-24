@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Pick and apply awww wallpapers from ~/Pictures/wallpapers."""
+
+import argparse
+import concurrent.futures
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import random as random_module
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+WALLPAPER_DIR = Path(os.environ.get("WALLPAPER_DIR") or Path.home() / "Pictures/wallpapers")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
+CURRENT = STATE / "current"
+THUMBS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wallpaper/thumbs"
+ROFI_THEME = ROOT / "rofi/wallpaper.rasi"
+EXTENSIONS = {
+    ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp",
+    ".tif", ".tiff", ".avif", ".jxl",
+}
+THUMB_SIZE = "480x270"
+
+
+def wallpapers():
+    if not WALLPAPER_DIR.is_dir():
+        return []
+    return sorted(
+        (p for p in WALLPAPER_DIR.iterdir()
+         if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in EXTENSIONS),
+        key=lambda p: p.name.casefold(),
+    )
+
+
+def current_wallpaper():
+    try:
+        target = CURRENT.resolve(strict=True)
+    except (FileNotFoundError, OSError):
+        return None
+    return target if target.is_file() else None
+
+
+def find_wallpaper(query):
+    direct = Path(query).expanduser()
+    if direct.is_file():
+        return direct.resolve()
+    candidates = wallpapers()
+    exact = [
+        p for p in candidates
+        if query.casefold() in (p.name.casefold(), p.stem.casefold())
+    ]
+    if len(exact) == 1:
+        return exact[0]
+    partial = [p for p in candidates if query.casefold() in p.name.casefold()]
+    if len(partial) == 1:
+        return partial[0]
+    if len(partial) > 1:
+        names = "、".join(p.name for p in partial)
+        raise ValueError(f"“{query}” 匹配到多张壁纸：{names}")
+    raise FileNotFoundError(f"在 {WALLPAPER_DIR} 中找不到壁纸 “{query}”")
+
+
+def daemon_ready():
+    try:
+        result = subprocess.run(["awww", "query"], capture_output=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
+def ensure_daemon():
+    if daemon_ready():
+        return True
+    if not shutil.which("awww-daemon"):
+        print("找不到 awww-daemon", file=sys.stderr)
+        return False
+    try:
+        subprocess.Popen(
+            ["awww-daemon"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError as error:
+        print(f"无法启动 awww-daemon：{error}", file=sys.stderr)
+        return False
+    for _ in range(50):
+        time.sleep(0.1)
+        if daemon_ready():
+            return True
+    print("awww-daemon 启动超时，请确认正在 Wayland 会话中运行", file=sys.stderr)
+    return False
+
+
+def update_current_link(path):
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    pending = STATE / f".current-{os.getpid()}"
+    try:
+        pending.unlink()
+    except FileNotFoundError:
+        pass
+    pending.symlink_to(path.resolve())
+    pending.replace(CURRENT)
+
+
+def apply_wallpaper(path, outputs=None, transition=True):
+    if not path.is_file():
+        print(f"壁纸不存在：{path}", file=sys.stderr)
+        return False
+    if not ensure_daemon():
+        return False
+
+    command = ["awww", "img"]
+    if outputs:
+        command += ["--outputs", outputs]
+    if transition:
+        command += [
+            "--transition-type", os.environ.get("AWWW_TRANSITION", "grow"),
+            "--transition-pos", os.environ.get("AWWW_TRANSITION_POS", "center"),
+            "--transition-duration", os.environ.get("AWWW_TRANSITION_DURATION", "0.8"),
+            "--transition-fps", os.environ.get("AWWW_TRANSITION_FPS", "60"),
+        ]
+    else:
+        command += ["--transition-type", "none"]
+    command.append(str(path))
+
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode:
+        message = (result.stderr or result.stdout).strip() or result.returncode
+        print(f"设置壁纸失败：{message}", file=sys.stderr)
+        return False
+    update_current_link(path)
+    return True
+
+
+def thumbnail_for(path):
+    try:
+        stat = path.stat()
+    except OSError:
+        return path
+    key = hashlib.sha1(
+        f"{path}|{stat.st_mtime_ns}|{stat.st_size}".encode()
+    ).hexdigest()
+    thumb = THUMBS / f"{key}.jpg"
+    if thumb.is_file():
+        return thumb
+    magick = shutil.which("magick")
+    if not magick:
+        return path
+    try:
+        THUMBS.mkdir(parents=True, exist_ok=True)
+        pending = THUMBS / f".{key}-{os.getpid()}.jpg"
+        result = subprocess.run(
+            [
+                magick, f"{path}[0]", "-auto-orient",
+                "-thumbnail", f"{THUMB_SIZE}^",
+                "-gravity", "center", "-extent", THUMB_SIZE,
+                "-strip", "-quality", "82", str(pending),
+            ],
+            capture_output=True,
+            timeout=30,
+        )
+        if result.returncode:
+            pending.unlink(missing_ok=True)
+            return path
+        pending.replace(thumb)
+        return thumb
+    except (OSError, subprocess.TimeoutExpired):
+        return path
+
+
+def pick(outputs):
+    images = wallpapers()
+    if not images:
+        print(f"{WALLPAPER_DIR} 里还没有壁纸图片", file=sys.stderr)
+        return False
+    if not shutil.which("rofi"):
+        print("找不到 rofi，无法打开壁纸选择器", file=sys.stderr)
+        return False
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        thumbs = dict(zip(images, pool.map(thumbnail_for, images)))
+
+    stems = {}
+    for image in images:
+        stems.setdefault(image.stem, []).append(image)
+    labels = {}
+    entries = []
+    current = current_wallpaper()
+    selected_row = 0
+    for image in images:
+        label = image.stem if len(stems[image.stem]) == 1 else image.name
+        if current is not None and image.resolve() == current:
+            selected_row = len(entries)
+            label = f"● {label}"
+        labels[label] = image
+        entries.append(f"{label}\0icon\x1f{thumbs[image]}")
+
+    command = [
+        "rofi", "-no-config", "-dmenu", "-i", "-show-icons",
+        "-p", "选择壁纸", "-theme", str(ROFI_THEME),
+        "-matching", "fuzzy", "-selected-row", str(selected_row),
+    ]
+    result = subprocess.run(
+        command,
+        input=("\n".join(entries) + "\n").encode(),
+        capture_output=True,
+    )
+    if result.returncode:
+        return False
+    choice = result.stdout.decode(errors="replace").rstrip("\n")
+    if not choice:
+        return False
+    chosen = labels.get(choice)
+    if chosen is None:
+        print(f"未知选择：{choice}", file=sys.stderr)
+        return False
+    return apply_wallpaper(chosen, outputs)
+
+
+def step_wallpaper(outputs, direction):
+    images = wallpapers()
+    if not images:
+        print(f"{WALLPAPER_DIR} 里还没有壁纸图片", file=sys.stderr)
+        return False
+    current = current_wallpaper()
+    if current in [p.resolve() for p in images]:
+        index = [p.resolve() for p in images].index(current)
+    else:
+        index = -1 if direction > 0 else 0
+    chosen = images[(index + direction) % len(images)]
+    return apply_wallpaper(chosen, outputs)
+
+
+def random_wallpaper(outputs):
+    images = wallpapers()
+    if not images:
+        print(f"{WALLPAPER_DIR} 里还没有壁纸图片", file=sys.stderr)
+        return False
+    current = current_wallpaper()
+    choices = [p for p in images if current is None or p.resolve() != current] or images
+    return apply_wallpaper(random_module.choice(choices), outputs)
+
+
+def restore_wallpaper(outputs):
+    current = current_wallpaper()
+    if current is not None:
+        return apply_wallpaper(current, outputs, transition=False)
+    images = wallpapers()
+    if images:
+        return apply_wallpaper(images[0], outputs, transition=False)
+    print(f"{WALLPAPER_DIR} 里还没有壁纸图片", file=sys.stderr)
+    return False
+
+
+def main():
+    cli = argparse.ArgumentParser(description="选择并应用 awww 壁纸。")
+    cli.add_argument(
+        "--outputs",
+        help="传给 awww --outputs 的输出列表（如 eDP-1）；默认所有输出。也可设置 WALLPAPER_OUTPUTS。",
+    )
+    commands = cli.add_subparsers(dest="command")
+    commands.add_parser("pick", help="用 rofi 选择壁纸（默认）")
+    set_parser = commands.add_parser("set", help="按文件名或路径设置壁纸")
+    set_parser.add_argument("name")
+    commands.add_parser("next", help="切换到下一张壁纸")
+    commands.add_parser("prev", help="切换到上一张壁纸")
+    commands.add_parser("random", help="随机切换壁纸")
+    commands.add_parser("restore", help="恢复上次选择的壁纸（登录时使用）")
+    commands.add_parser("list", help="列出可用壁纸")
+    commands.add_parser("current", help="显示当前壁纸路径")
+    args = cli.parse_args()
+
+    outputs = args.outputs or os.environ.get("WALLPAPER_OUTPUTS") or None
+    command = args.command or "pick"
+
+    try:
+        if command == "list":
+            current = current_wallpaper()
+            for image in wallpapers():
+                marker = "*" if current is not None and image.resolve() == current else " "
+                print(f"{marker} {image.name}")
+            return 0
+        if command == "current":
+            current = current_wallpaper()
+            if current is None:
+                print("当前还没有设置壁纸", file=sys.stderr)
+                return 1
+            print(current)
+            return 0
+        if command == "pick":
+            return 0 if pick(outputs) else 1
+        if command == "set":
+            path = find_wallpaper(args.name)
+            return 0 if apply_wallpaper(path, outputs) else 1
+        if command == "next":
+            return 0 if step_wallpaper(outputs, 1) else 1
+        if command == "prev":
+            return 0 if step_wallpaper(outputs, -1) else 1
+        if command == "random":
+            return 0 if random_wallpaper(outputs) else 1
+        if command == "restore":
+            return 0 if restore_wallpaper(outputs) else 1
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 1
+
+
+if __name__ == "__main__":
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (STATE / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        sys.exit(main())

@@ -6,4 +6,9 @@ yazi/plugins
 /kitty/active-theme.conf
 /tmux/theme-active.conf
 /waybar/theme-active.css
+/yazi/theme.toml
+
+.DriverUI.pid
+.huion.log
+.HuionCore.pid
 
