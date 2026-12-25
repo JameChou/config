@@ -202,7 +202,7 @@ def pick(outputs):
 
     command = [
         "rofi", "-no-config", "-dmenu", "-i", "-show-icons",
-        "-p", "选择壁纸", "-theme", str(ROFI_THEME),
+        "-p", "Select wallpaper", "-theme", str(ROFI_THEME),
         "-matching", "fuzzy", "-selected-row", str(selected_row),
     ]
     result = subprocess.run(

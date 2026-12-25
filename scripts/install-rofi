@@ -11,25 +11,25 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 MARKER = "X-Config-Rofi-Workflow=true"
 ENTRIES = {
-    "shutdown": ("关机", "Shutdown", "poweroff;power;电源;", "system-shutdown"),
-    "reboot": ("重启", "Reboot", "restart;power;电源;", "system-reboot"),
-    "lock": ("锁屏", "Lock", "lockscreen;screen;锁定;", "system-lock-screen"),
-    "suspend": ("待机", "Suspend", "sleep;power;电源;睡眠;", "system-suspend"),
-    "hibernate": ("休眠", "Hibernate", "power;电源;", "system-hibernate"),
-    "bluetooth": ("蓝牙", "Bluetooth", "bt;bluez;设备;耳机;", "bluetooth"),
+    "shutdown": ("Shutdown", "poweroff;power;", "system-shutdown"),
+    "reboot": ("Reboot", "restart;power;", "system-reboot"),
+    "lock": ("Lock", "lockscreen;screen;", "system-lock-screen"),
+    "suspend": ("Suspend", "sleep;power;standby;", "system-suspend"),
+    "hibernate": ("Hibernate", "power;", "system-hibernate"),
+    "bluetooth": ("Bluetooth", "bt;bluez;devices;headphones;", "bluetooth"),
 }
 
 
-def desktop_entry(key, label, name, keywords, icon):
+def desktop_entry(key, name, keywords, icon):
     scripts = ROOT / "waybar/scripts"
     if key == "bluetooth":
         command = f'"{scripts / "bluetooth-menu.sh"}"'
     else:
-        command = f'"{scripts / "power-menu.sh"}" {label}'
+        command = f'"{scripts / "power-menu.sh"}" {name}'
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        f"Name={label} · {name}\n"
+        f"Name={name}\n"
         f"Keywords={keywords}\n"
         f"Icon={icon}\n"
         f"Exec={command}\n"
@@ -42,11 +42,11 @@ def main():
     config = CONFIG / "rofi"
     apps = DATA / "applications"
     if config.exists() and config.resolve() != ROOT / "rofi":
-        raise SystemExit(f"已有 Rofi 配置，请先备份并移走 {config}")
+        raise SystemExit(f"Back up and move the existing Rofi configuration first: {config}")
     for key in ENTRIES:
         path = apps / f"config-rofi-{key}.desktop"
         if path.is_symlink() or (path.exists() and MARKER not in path.read_text().splitlines()):
-            raise SystemExit(f"已有同名启动项，请先检查 {path}")
+            raise SystemExit(f"An unrelated desktop entry already exists: {path}")
 
     if not config.exists():
         config.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +58,7 @@ def main():
             pending = Path(temp) / filename
             pending.write_text(desktop_entry(key, *entry), encoding="utf-8")
             pending.replace(apps / filename)
-    print(f"Rofi 配置已安装到 {config}，搜索入口已写入 {apps}")
+    print(f"Rofi configuration: {config}\nDesktop entries: {apps}")
 
 
 if __name__ == "__main__":

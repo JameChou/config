@@ -38,7 +38,7 @@ icon-search {
 entry {
     font:               inherit;
     vertical-align:     0.5;
-    placeholder:        "搜索壁纸…";
+    placeholder:        "Search wallpapers…";
     placeholder-color:  @fg2;
 }
 

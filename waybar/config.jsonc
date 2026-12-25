@@ -32,7 +32,7 @@
     "return-type": "json",
     "format": "󰏘",
     "on-click": "~/.config/waybar/scripts/theme-switcher.sh",
-    "on-click-right": "rofi -show combi"
+    "on-click-right": "LC_MESSAGES=C rofi -show combi"
   },
   "hyprland/workspaces": {
     "format": "{name}",
@@ -45,7 +45,7 @@
     "separate-outputs": true,
     "max-length": 42,
     "tooltip": true,
-    "on-click": "rofi -show window",
+    "on-click": "LC_MESSAGES=C rofi -show combi -combi-modes window,tray",
     "rewrite": {
       "^(.*) — Mozilla Firefox$": "$1",
       "^(.*) — Zen Browser$": "$1",

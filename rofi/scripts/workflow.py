@@ -2,7 +2,6 @@
 """Rofi combi mode for window actions and dictionary searches."""
 
 import html
-import json
 import os
 from pathlib import Path
 import re
@@ -11,11 +10,13 @@ import subprocess
 import sys
 from urllib.parse import quote, urlencode
 
+from tray import tray_items, windows
+
 
 WORKFLOWS = {
-    "close": ("关闭窗口 · close", "关闭 窗口"),
-    "kill": ("强制结束进程 · kill", "结束 进程"),
-    "dict": ("查词 · dict", "词典 字典 dictionary"),
+    "close": ("Close window · close", "close window"),
+    "kill": ("Force quit · kill", "quit process"),
+    "dict": ("Dictionary · dict", "lookup definition"),
 }
 
 
@@ -30,7 +31,7 @@ def menu(prompt, rows=(), query="", message=""):
 
 
 def lookup(query):
-    word = query or menu("查词", message="输入单词、短语或汉字")
+    word = query or menu("Dictionary", message="Enter a word, phrase or Chinese character")
     if not word:
         return
     if re.fullmatch(r"[\u3400-\u9fff]+", word):
@@ -40,19 +41,14 @@ def lookup(query):
     subprocess.run(["xdg-open", url], check=True)
 
 
-def windows():
-    clients = json.loads(subprocess.check_output(["hyprctl", "-j", "clients"]))
-    return [
-        client for client in clients
-        if client.get("mapped") and re.fullmatch(r"0x[0-9a-fA-F]+", client["address"])
-    ]
-
-
 def window_action(action, query):
     targets = []
     rows = []
     seen = set()
-    for client in windows():
+    clients = windows()
+    if action == "kill":
+        clients.extend(tray_items())
+    for client in clients:
         pid = client["pid"]
         if action == "kill":
             if pid <= 1 or pid in seen:
@@ -73,9 +69,9 @@ def window_action(action, query):
     if not selected:
         return
     target = targets[int(selected)]
-    address = target["address"]
     pid = target["pid"]
     if action == "close":
+        address = target["address"]
         command = f'hl.dsp.window.close({{ window = "address:{address}" }})'
         subprocess.run(["hyprctl", "dispatch", command], check=True)
         return
@@ -83,10 +79,14 @@ def window_action(action, query):
     # Keep the selected process identity stable while the confirmation is open.
     fd = os.pidfd_open(pid)
     try:
-        if not any(c["address"] == address and c["pid"] == pid for c in windows()):
+        current = tray_items() if "owner" in target else windows()
+        if not any(
+            c["pid"] == pid and c.get("address") == target.get("address")
+            and c.get("owner") == target.get("owner") for c in current
+        ):
             return
-        message = f"结束 {target['class']}（PID {pid}）会关闭该进程的所有窗口，未保存的内容可能丢失。"
-        if menu("强制结束", ["取消", "确认结束"], message=message) == "1":
+        message = f"Force quit {target['class']} (PID {pid})? All its windows will close. Unsaved work may be lost."
+        if menu("Force quit", ["Cancel", "Confirm force quit"], message=message) == "1":
             signal.pidfd_send_signal(fd, signal.SIGKILL)
     finally:
         os.close(fd)
@@ -104,9 +104,7 @@ def script_mode():
     if state == "2" and not raw:
         raw = sys.argv[1].strip()
     action, _, query = raw.partition(" ")
-    if raw.startswith("查词"):
-        action, query = "dict", raw[2:]
-    elif action.lower() not in WORKFLOWS:
+    if action.lower() not in WORKFLOWS:
         action, query = os.environ.get("ROFI_INFO", ""), ""
     else:
         action = action.lower()
@@ -127,6 +125,6 @@ if __name__ == "__main__":
             elif action in ("close", "kill"):
                 window_action(action, query)
         except (OSError, subprocess.CalledProcessError) as error:
-            subprocess.run(["notify-send", "Rofi 工作流", str(error)], check=False)
+            subprocess.run(["notify-send", "Rofi workflow", str(error)], check=False)
     else:
         script_mode()

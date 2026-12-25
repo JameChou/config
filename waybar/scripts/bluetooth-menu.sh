@@ -45,9 +45,9 @@ while true; do
   bluetooth_status=$(bluetoothctl show | grep "Powered:" | awk '{print $2}')
 
   if [[ "$bluetooth_status" == "yes" ]]; then
-    selected_option=$(printf '%s\n' "$options" | rofi -dmenu -i -p "蓝牙") || exit 0
+    selected_option=$(printf '%s\n' "$options" | rofi -dmenu -i -p "Bluetooth") || exit 0
   else
-    selected_option=$(printf '%s\n' "$option" | rofi -dmenu -i -theme-str "$override_disabled" -p "蓝牙") || exit 0
+    selected_option=$(printf '%s\n' "$option" | rofi -dmenu -i -theme-str "$override_disabled" -p "Bluetooth") || exit 0
   fi
 
   # Exit if no option is selected

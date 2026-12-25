@@ -5,6 +5,7 @@ yazi/plugins
 /hypr/theme-colors.local.conf
 /kitty/active-theme.conf
 /rofi/theme-active.rasi
+/rofi/scripts/__pycache__/
 /tmux/theme-active.conf
 /waybar/theme-active.css
 /yazi/theme.toml
