@@ -14,24 +14,30 @@ from tray import tray_items, windows
 
 
 WORKFLOWS = {
-    "close": ("Close window · close", "close window"),
-    "kill": ("Force quit · kill", "quit process"),
-    "dict": ("Dictionary · dict", "lookup definition"),
+    "close": ("Close window · close", "close window", "window-close"),
+    "kill": ("Force quit · kill", "quit process", "process-stop"),
+    "dict": ("Dictionary · dict", "lookup definition", "accessories-dictionary"),
 }
 
 
-def menu(prompt, rows=(), query="", message=""):
-    command = ["rofi", "-dmenu", "-i", "-p", prompt, "-filter", query]
+def menu(prompt, rows=(), query="", message="", input_icon=""):
+    command = ["rofi", "-dmenu", "-show-icons", "-i", "-p", prompt, "-filter", query]
     if rows:
         command.extend(["-no-custom", "-format", "i"])
+    if input_icon:
+        command.extend(["-theme-str", f'icon-search {{ filename: "{input_icon}"; }}'])
     if message:
         command.extend(["-mesg", html.escape(message)])
-    result = subprocess.run(command, input="\n".join(rows), text=True, capture_output=True)
+    entries = "\n".join(f"{label}\0icon\x1f{icon}" for label, icon in rows)
+    result = subprocess.run(command, input=entries, text=True, capture_output=True)
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
 def lookup(query):
-    word = query or menu("Dictionary", message="Enter a word, phrase or Chinese character")
+    word = query or menu(
+        "Dictionary", message="Enter a word, phrase or Chinese character",
+        input_icon=WORKFLOWS["dict"][2],
+    )
     if not word:
         return
     if re.fullmatch(r"[\u3400-\u9fff]+", word):
@@ -61,7 +67,10 @@ def window_action(action, query):
             seen.add(pid)
         title = " ".join(client["title"].split())
         app = " ".join(client["class"].split())
-        rows.append(f"{app} · PID {pid} · {title}")
+        # Prefer the tray icon, then the window class, then a generic app icon.
+        names = (client.get("icon", ""), app, app.lower(), "application-default-icon")
+        icons = ",".join(dict.fromkeys(name for name in names if re.fullmatch(r"[\w.-]+", name)))
+        rows.append((f"{app} · PID {pid} · {title}", icons))
         targets.append(client)
     if not rows:
         return
@@ -86,7 +95,8 @@ def window_action(action, query):
         ):
             return
         message = f"Force quit {target['class']} (PID {pid})? All its windows will close. Unsaved work may be lost."
-        if menu("Force quit", ["Cancel", "Confirm force quit"], message=message) == "1":
+        choices = [("Cancel", "dialog-cancel"), ("Confirm force quit", "process-stop")]
+        if menu("Force quit", choices, message=message) == "1":
             signal.pidfd_send_signal(fd, signal.SIGKILL)
     finally:
         os.close(fd)
@@ -95,8 +105,8 @@ def window_action(action, query):
 def script_mode():
     state = os.environ.get("ROFI_RETV", "0")
     if state == "0":
-        for action, (label, keywords) in WORKFLOWS.items():
-            print(f"{label}\0info\x1f{action}\x1fmeta\x1f{keywords}")
+        for action, (label, keywords, icon) in WORKFLOWS.items():
+            print(f"{label}\0info\x1f{action}\x1fmeta\x1f{keywords}\x1ficon\x1f{icon}")
         return
     if state not in ("1", "2"):
         return

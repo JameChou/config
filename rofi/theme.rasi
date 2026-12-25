@@ -31,7 +31,7 @@ inputbar {
 
 icon-search {
     expand:     false;
-    filename:   "search";
+    filename:   "edit-find";
     size: 22px;
 }
 
@@ -68,6 +68,7 @@ listview {
 }
 
 element {
+    children:           [ element-icon, element-text ];
     padding:            8px 12px;
     spacing:            12px;
     border-radius:      6px;

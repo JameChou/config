@@ -42,7 +42,7 @@ Fcitx5 候选窗口随主题切换，默认使用已安装的 `catppuccin-mocha-
 
 ## Rofi 搜索与工作流
 
-在另一台机器上把仓库放到 `~/Documents/config`，从仓库根目录执行以下命令。需要 Rofi 2.1、Python 3、Hyprland 和 `xdg-open`。托盘搜索依赖 `python-dbus`（Arch Linux 包名）和 Waybar 的 `tray` 模块。蓝牙菜单还需要 BlueZ 的 `bluetoothctl`、`rfkill` 和 `notify-send`。
+在另一台机器上把仓库放到 `~/Documents/config`，从仓库根目录执行以下命令。需要 Rofi 2.1、Python 3、Hyprland 和 `xdg-open`。Rofi 图标使用 Papirus-Dark，Arch Linux 上安装 `papirus-icon-theme` 即可。托盘搜索依赖 `python-dbus`（Arch Linux 包名）和 Waybar 的 `tray` 模块。蓝牙菜单还需要 BlueZ 的 `bluetoothctl`、`rfkill` 和 `notify-send`。
 
 ```bash
 ./scripts/install-rofi
