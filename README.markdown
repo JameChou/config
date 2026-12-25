@@ -64,6 +64,8 @@ hyprctl reload
 
 输入 `close`、`kill` 或 `dict` 也可以先打开对应菜单。若输入与应用名重叠，可用 `!workflow` 限定搜索，例如 `!workflow dict resilient`。
 
+在这三个菜单中按 `Alt + ←` 返回上一级，按 `Esc` 退出。强制退出确认页会先返回进程列表，再按一次回到搜索页。返回搜索页时会恢复进入工作流前的搜索词。
+
 ## 切换壁纸
 
 壁纸统一放在 `~/Pictures/wallpapers/`，由 `awww` 显示。按 `Super + Shift + W`（本机 `Super` 为左 Alt）打开带缩略图预览的 rofi 选择器，输入文件名即可搜索。

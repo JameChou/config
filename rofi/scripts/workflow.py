@@ -18,7 +18,11 @@ WORKFLOWS = {
 
 
 def menu(prompt, rows=(), query="", message="", input_icon=""):
-    command = ["rofi", "-dmenu", "-show-icons", "-i", "-p", prompt, "-filter", query]
+    """Return the selection, an empty string on cancel, or None to go back."""
+    command = [
+        "rofi", "-dmenu", "-show-icons", "-i", "-p", prompt, "-filter", query,
+        "-kb-custom-1", "Alt+Left,Super+Left",
+    ]
     if rows:
         command.extend(["-no-custom", "-format", "i"])
     if input_icon:
@@ -27,7 +31,15 @@ def menu(prompt, rows=(), query="", message="", input_icon=""):
         command.extend(["-mesg", html.escape(message)])
     entries = "\n".join(f"{label}\0icon\x1f{icon}" for label, icon in rows)
     result = subprocess.run(command, input=entries, text=True, capture_output=True)
+    # Rofi returns 10 for the first custom binding, even if a row is highlighted.
+    if result.returncode == 10:
+        return None
     return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def reopen_launcher():
+    original = os.environ.get("ROFI_INPUT", "")
+    subprocess.run(["rofi", "-show", "combi", "-filter", original], check=True)
 
 
 def lookup(query):
@@ -35,6 +47,8 @@ def lookup(query):
         "Dictionary", message="Enter a word, phrase or Chinese character",
         input_icon=WORKFLOWS["dict"][2],
     )
+    if word is None:
+        return reopen_launcher()
     if not word:
         return
     if re.fullmatch(r"[\u3400-\u9fff]+", word):
@@ -73,17 +87,27 @@ def window_action(action, query):
         targets.append(client)
     if not rows:
         return
-    selected = menu(WORKFLOWS[action][0], rows, query)
-    if not selected:
-        return
-    target = targets[int(selected)]
-    pid = target["pid"]
-    if action == "close":
-        address = target["address"]
-        command = f'hl.dsp.window.close({{ window = "address:{address}" }})'
-        subprocess.run(["hyprctl", "dispatch", command], check=True)
-        return
+    while True:
+        selected = menu(WORKFLOWS[action][0], rows, query)
+        if selected is None:
+            return reopen_launcher()
+        if not selected:
+            return
+        target = targets[int(selected)]
+        if action == "close":
+            address = target["address"]
+            command = f'hl.dsp.window.close({{ window = "address:{address}" }})'
+            subprocess.run(["hyprctl", "dispatch", command], check=True)
+            return
+        if not confirm_force_quit(target):
+            return
 
+
+def confirm_force_quit(target):
+    """Return True only when the user wants to revisit the process list."""
+    from tray import tray_items, windows
+
+    pid = target["pid"]
     # Keep the selected process identity stable while the confirmation is open.
     fd = os.pidfd_open(pid)
     try:
@@ -92,11 +116,13 @@ def window_action(action, query):
             c["pid"] == pid and c.get("address") == target.get("address")
             and c.get("owner") == target.get("owner") for c in current
         ):
-            return
+            return False
         message = f"Force quit {target['class']} (PID {pid})? All its windows will close. Unsaved work may be lost."
         choices = [("Cancel", "dialog-cancel"), ("Confirm force quit", "process-stop")]
-        if menu("Force quit", choices, message=message) == "1":
+        choice = menu("Force quit", choices, message=message)
+        if choice == "1":
             signal.pidfd_send_signal(fd, signal.SIGKILL)
+        return choice is None
     finally:
         os.close(fd)
 
