@@ -1,69 +1,57 @@
 [global]
-    monitor = 0
     follow = keyboard
-    width = (0, 400)
-    height = (0, 300)
-    origin = top-center
-    offset = 0x0
-    scale = 0
-    notification_limit = 30
-    indicate_hidden = yes
-    transparency = 0
-    separator_height = 2
-    padding = 4
-    horizontal_padding = 0
-    frame_width = 2
-    frame_color = "#3399ff"
-    gap_size = 1
-    separator_color = frame
-    sort = update
-    font = SourceCodePro 11
-    line_height = 0
+    origin = top-right
+    offset = (16, 12)
+    width = 352
+    height = (0, 180)
+    notification_limit = 4
+    gap_size = 8
+    corner_radius = 14
+    frame_width = 1
+    padding = 12
+    horizontal_padding = 16
+    text_icon_padding = 12
+
+    font = SF Pro Text, PingFang SC, sans-serif 11
+    line_height = 3
+    alignment = left
+    vertical_alignment = center
     markup = full
     format = "<b>%s</b>\n%b"
-    alignment = center
-    vertical_alignment = center
+    ellipsize = end
     show_age_threshold = -1
-    ellipsize = middle
-    ignore_newline = no
-    stack_duplicates = true
-    hide_duplicate_count = false
-    show_indicators = yes
-    sticky_history = yes
     history_length = 30
-    dmenu = /usr/bin/wmenu -p dunst:
-    browser = /usr/bin/google-chrome-stable
-    always_run_script = true
-    title = Dunst
-    class = Dunst
-    corner_radius = 0
-    corners = all
-    ignore_dbusclose = false
-    force_xwayland = false
-    force_xinerama = false
-    mouse_left_click = open_url
-    mouse_middle_click = none
-    mouse_right_click = context_all
+    sticky_history = false
+
+    # 直接查找应用图标，兼容只安装了 hicolor 图标的程序。
+    enable_recursive_icon_lookup = false
+    icon_path = /usr/share/icons/Papirus/48x48/apps/:/usr/share/icons/Papirus/32x32/status/:/usr/share/icons/Papirus/32x32/devices/:/usr/share/icons/hicolor/48x48/apps/:/usr/share/icons/hicolor/512x512/apps/:/usr/share/icons/AdwaitaLegacy/32x32/legacy/
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 40
+    icon_corner_radius = 8
+
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_frame_width = 0
+    progress_bar_corner_radius = 3
+    progress_bar_min_width = 160
+    progress_bar_max_width = 320
+
+    enable_posix_regex = true
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
 
 [experimental]
-    per_monitor_dpi = false
+    pause_on_mouse_over = true
 
+# 主题配色由 desktop-theme 链接到 dunstrc.d/90-theme.conf。
 [urgency_low]
-    background = "#191919"
-    foreground = "#ffffff"
-    frame_color= "#005577"
-    timeout = 7
+    timeout = 2
 
 [urgency_normal]
-    background = "#191919"
-    foreground = "#ffffff"
-    frame_color = "#6f3f89"
-    timeout = 12
-    override_pause_level = 15
+    timeout = 6
 
 [urgency_critical]
-    background = "#191919"
-    foreground = "#ffffff"
-    frame_color = "#e6da00"
     timeout = 0
-    override_pause_level = 60

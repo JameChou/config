@@ -3,6 +3,7 @@ tmux/plugins
 .nvimlog
 yazi/plugins
 /hypr/theme-colors.local.conf
+/dunst/dunstrc.d/90-theme.conf
 /kitty/active-theme.conf
 /rofi/theme-active.rasi
 /rofi/scripts/__pycache__/

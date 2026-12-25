@@ -20,6 +20,7 @@ LABELS = {
     "gruvbox-dark": "Gruvbox Dark",
 }
 LINKS = {
+    ROOT / "dunst/dunstrc.d/90-theme.conf": "dunst.conf",
     ROOT / "waybar/theme-active.css": "waybar.css",
     ROOT / "kitty/active-theme.conf": "kitty.conf",
     ROOT / "rofi/theme-active.rasi": "rofi.rasi",
@@ -65,6 +66,28 @@ def select_theme(name):
     for link, filename in LINKS.items():
         link_to(link, CURRENT / filename)
     link_to(CURRENT, profile)
+
+
+def configure_dunst():
+    dunstctl = shutil.which("dunstctl")
+    if not dunstctl:
+        return []
+
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    config = config_home / "dunst"
+    try:
+        if not config.is_symlink() and not config.exists():
+            config_home.mkdir(parents=True, exist_ok=True)
+            link_to(config, ROOT / "dunst")
+        elif config.resolve() != ROOT / "dunst":
+            return [f"Dunst: Existing configuration at {config}"]
+        if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+            result = subprocess.run([dunstctl, "reload"], capture_output=True, text=True, timeout=5)
+            if result.returncode:
+                return [f"Dunst: {(result.stderr or result.stdout).strip() or result.returncode}"]
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return [f"Dunst: {error}"]
+    return []
 
 
 def configure_fcitx5():
@@ -192,7 +215,7 @@ def main():
                 themes = list(LABELS)
                 theme = themes[(themes.index(theme) + 1) % len(themes)]
             select_theme(theme)
-            failures = configure_fcitx5()
+            failures = configure_dunst() + configure_fcitx5()
             if args.command != "init":
                 failures += refresh_desktop()
         if args.command != "init":

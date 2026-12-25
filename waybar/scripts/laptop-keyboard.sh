@@ -33,4 +33,6 @@ if [[ "$response" != 'ok' ]]; then
   exit 1
 fi
 printf '%s\n' "$action" > "$state_file"
-command -v notify-send >/dev/null && notify-send '内置键盘' "$message" || true
+if command -v notify-send >/dev/null; then
+  notify-send -a 'Laptop Keyboard' -i input-keyboard -u low -t 2200 -r 91191 "$message" || true
+fi

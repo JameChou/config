@@ -21,13 +21,13 @@ icon() {
   mute=$(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}')
 
   if [ "$mute" = "yes" ] || [ "$vol" -eq 0 ]; then
-    icon="volume-level-muted"
+    icon="audio-volume-muted"
   elif [ "$vol" -lt 33 ]; then
-    icon="volume-level-low"
+    icon="audio-volume-low"
   elif [ "$vol" -lt 66 ]; then
-    icon="volume-level-medium"
+    icon="audio-volume-medium"
   else
-    icon="volume-level-high"
+    icon="audio-volume-high"
   fi
 }
 
@@ -39,7 +39,7 @@ send_notification() {
 notify_mute() {
   mute=$(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}')
   if [ "$mute" = "yes" ]; then
-    notify-send -a "state" -r 91190 -i "volume-level-muted" "Volume: Muted" -u low
+    notify-send -a "state" -r 91190 -i "audio-volume-muted" "Volume: Muted" -u low
   else
     icon
     notify-send -a "state" -r 91190 -i "$icon" "Volume: Unmuted" -u low

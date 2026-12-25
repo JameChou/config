@@ -40,6 +40,12 @@ Fcitx5 候选窗口随主题切换，默认使用已安装的 `catppuccin-mocha-
 
 新机器可将 `scripts/desktop-theme` 链接到 `~/.local/bin/desktop-theme`。Hyprland 启动时会初始化主题链接，也可运行 `desktop-theme init` 手动初始化。主题文件在 `themes/`，当前选择保存在 `${XDG_STATE_HOME:-~/.local/state}/desktop-theme/current`。Neovim 通过自己的 `shinn.configs.theme` 模块读取同一个主题入口。
 
+## 桌面通知
+
+Arch Linux 上安装 `dunst`、`libnotify` 和 `papirus-icon-theme`。运行 `desktop-theme init` 或进入 Hyprland 时，主题脚本会在缺少配置时将 `~/.config/dunst` 链接到仓库的 `dunst/`。已有独立配置时会保留该配置并提示路径。
+
+通知布局在 `dunst/dunstrc`，微信、QQ、键盘和系统状态的规则在 `dunst/dunstrc.d/10-apps.conf`。切换主题时，Dunst 通过 `dunstrc.d/90-theme.conf` 读取当前主题的 `dunst.conf`，并由 `dunstctl reload` 刷新。修改布局后也可以手动执行该命令。
+
 ## Rofi 搜索与工作流
 
 在另一台机器上把仓库放到 `~/Documents/config`，从仓库根目录执行以下命令。需要 Rofi 2.1、Python 3、Hyprland 和 `xdg-open`。Rofi 图标使用 Papirus-Dark，Arch Linux 上安装 `papirus-icon-theme` 即可。托盘搜索依赖 `python-dbus`（Arch Linux 包名）和 Waybar 的 `tray` 模块。蓝牙菜单还需要 BlueZ 的 `bluetoothctl`、`rfkill` 和 `notify-send`。
