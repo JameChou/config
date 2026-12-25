@@ -1,15 +1,9 @@
 
+@import "default.rasi"
+?import "theme-active.rasi"
+
 * {
     font:   "SF Pro Text 12";
-
-    bg0:    #242424E6;
-    bg1:    #7E7E7E80;
-    bg2:    #0860f2E6;
-
-    fg0:    #DEDEDE;
-    fg1:    #FFFFFF;
-    fg2:    #DEDEDE80;
-
     background-color:   transparent;
     text-color:         @fg0;
 
@@ -22,13 +16,15 @@ window {
     background-color:   @bg0;
 
     location:       center;
-    width:          640;
-    border-radius:  8;
+    width:          640px;
+    border-radius:  12px;
+    border:         1px;
+    border-color:   @bg1;
 }
 
 inputbar {
-    font:       "SF Pro Text 20";
-    padding:    12px;
+    font:       "SF Pro Text 17";
+    padding:    16px 18px;
     spacing:    12px;
     children:   [ icon-search, entry ];
 }
@@ -36,7 +32,7 @@ inputbar {
 icon-search {
     expand:     false;
     filename:   "search";
-    size: 28px;
+    size: 22px;
 }
 
 icon-search, entry, element-icon, element-text {
@@ -46,7 +42,7 @@ icon-search, entry, element-icon, element-text {
 entry {
     font:   inherit;
 
-    placeholder         : "Search";
+    placeholder         : "搜索…";
     placeholder-color   : @fg2;
 }
 
@@ -63,6 +59,8 @@ textbox {
 listview {
     lines:      10;
     columns:    1;
+    padding:    8px;
+    spacing:    2px;
 
     fixed-height:   true;
     border:         1px 0 0;
@@ -70,28 +68,35 @@ listview {
 }
 
 element {
-    padding:            8px 16px;
-    spacing:            16px;
+    padding:            8px 12px;
+    spacing:            12px;
+    border-radius:      6px;
     background-color:   transparent;
 }
 
-element normal active {
+element normal.active, element alternate.active {
     text-color: @bg2;
 }
 
-element alternate active {
-    text-color: @bg2;
+element normal.urgent, element alternate.urgent {
+    text-color: @urgent;
 }
 
-element selected normal, element selected active {
+element selected.normal, element selected.active {
     background-color:   @bg2;
     text-color:         @fg1;
 }
 
+element selected.urgent {
+    background-color:   @urgent;
+    text-color:         @fg1;
+}
+
 element-icon {
-    size:   1em;
+    size:   20px;
 }
 
 element-text {
     text-color: inherit;
+    highlight:  bold;
 }

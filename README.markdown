@@ -40,6 +40,30 @@ Fcitx5 候选窗口随主题切换，默认使用已安装的 `catppuccin-mocha-
 
 新机器可将 `scripts/desktop-theme` 链接到 `~/.local/bin/desktop-theme`。Hyprland 启动时会初始化主题链接，也可运行 `desktop-theme init` 手动初始化。主题文件在 `themes/`，当前选择保存在 `${XDG_STATE_HOME:-~/.local/state}/desktop-theme/current`。Neovim 通过自己的 `shinn.configs.theme` 模块读取同一个主题入口。
 
+## Rofi 搜索与工作流
+
+在另一台机器上把仓库放到 `~/Documents/config`，从仓库根目录执行以下命令。需要 Rofi 2.1、Python 3、Hyprland 和 `xdg-open`。蓝牙菜单还需要 BlueZ 的 `bluetoothctl`、`rfkill` 和 `notify-send`。
+
+```bash
+./scripts/install-rofi
+./scripts/desktop-theme init
+hyprctl reload
+```
+
+安装脚本会链接 Rofi 配置，并按当前仓库位置在用户的 `applications` 目录生成 6 个启动项。重复运行可以更新路径。遇到其他 Rofi 配置或同名启动项时，脚本会提示先备份。主题配色和工作流脚本由 Git 管理，运行时的 `rofi/theme-active.rasi` 由主题命令生成。
+
+按 `Super + D`（本机为左 Alt + D）搜索应用和操作，或右键点击 Waybar 的主题图标。用 `Super + P` 单独切换窗口。
+
+| 输入 | 操作 |
+| --- | --- |
+| `关机`、`shutdown`、`重启`、`待机`、`休眠`、`锁屏` | 选择电源操作。关机、重启、待机和休眠需要再次确认。 |
+| `蓝牙`、`bt` | 打开 Waybar 使用的蓝牙菜单。 |
+| `close firefox` | 在筛选后的列表中选择要关闭的窗口。 |
+| `kill firefox` | 选择进程并确认。强制结束会关闭该进程所有窗口，可能丢失未保存的内容。 |
+| `dict resilient`、`查词 斟` | 在默认浏览器打开有道词典或汉典。 |
+
+输入 `close`、`kill` 或 `dict` 也可以先打开对应菜单。若输入与应用名重叠，可用 `!workflow` 限定搜索，例如 `!workflow dict resilient`。
+
 ## 切换壁纸
 
 壁纸统一放在 `~/Pictures/wallpapers/`，由 `awww` 显示。按 `Super + Shift + W`（本机 `Super` 为左 Alt）打开带缩略图预览的 rofi 选择器，输入文件名即可搜索。

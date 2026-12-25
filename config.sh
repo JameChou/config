@@ -7,7 +7,7 @@ cd ~/.config
 ln -s ~/Documents/config/hypr/ .
 ln -s ~/Documents/config/gtk* .
 ln -s ~/Documents/config/tmux/ .
-ln -s ~/Documents/config/rofi/ .
+~/Documents/config/scripts/install-rofi
 ln -s ~/Documents/config/kitty/ .
 ln -s ~/Documents/config/mpv/ .
 ln -s ~/Documents/config/chrome-flags.conf .

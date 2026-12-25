@@ -32,7 +32,7 @@
     "return-type": "json",
     "format": "󰏘",
     "on-click": "~/.config/waybar/scripts/theme-switcher.sh",
-    "on-click-right": "rofi -show drun"
+    "on-click-right": "rofi -show combi"
   },
   "hyprland/workspaces": {
     "format": "{name}",

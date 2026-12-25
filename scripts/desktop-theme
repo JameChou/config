@@ -22,6 +22,7 @@ LABELS = {
 LINKS = {
     ROOT / "waybar/theme-active.css": "waybar.css",
     ROOT / "kitty/active-theme.conf": "kitty.conf",
+    ROOT / "rofi/theme-active.rasi": "rofi.rasi",
     ROOT / "hypr/theme-colors.local.conf": "hyprlock.conf",
     ROOT / "tmux/theme-active.conf": "tmux.conf",
     ROOT / "yazi/theme.toml": "yazi.toml",

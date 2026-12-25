@@ -4,6 +4,7 @@ tmux/plugins
 yazi/plugins
 /hypr/theme-colors.local.conf
 /kitty/active-theme.conf
+/rofi/theme-active.rasi
 /tmux/theme-active.conf
 /waybar/theme-active.css
 /yazi/theme.toml
