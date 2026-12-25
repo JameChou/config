@@ -45,7 +45,7 @@
     "separate-outputs": true,
     "max-length": 42,
     "tooltip": true,
-    "on-click": "LC_MESSAGES=C rofi -show combi -combi-modes window,tray",
+    "on-click": "LC_MESSAGES=C rofi -show combi -modes combi,window,tray -combi-modes window,tray",
     "rewrite": {
       "^(.*) — Mozilla Firefox$": "$1",
       "^(.*) — Zen Browser$": "$1",

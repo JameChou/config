@@ -17,7 +17,14 @@ hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "snappy" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.8, bezier = "snappy" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.5, bezier = "snappy_out" })
 
--- 图层（rofi、wlogout 等）
+-- Rofi 直接显示，避免菜单切换时等待图层动画。
+hl.layer_rule({
+  name = "rofi-no-animation",
+  match = { namespace = "^rofi$" },
+  no_anim = true,
+})
+
+-- 图层（wlogout 等）
 hl.animation({ leaf = "layers", enabled = true, speed = 2, bezier = "snappy" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 2, bezier = "snappy", style = "slide" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "snappy_out" })

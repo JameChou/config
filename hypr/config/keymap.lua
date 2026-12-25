@@ -14,7 +14,8 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.workspace.toggle_special("special"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:special", follow = false }))
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("LC_MESSAGES=C rofi -show combi"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("LC_MESSAGES=C rofi -show combi -combi-modes window,tray"))
+hl.bind(mainMod .. " + P",
+  hl.dsp.exec_cmd("LC_MESSAGES=C rofi -show combi -modes combi,window,tray -combi-modes window,tray"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("fcitx5-remote -t"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 

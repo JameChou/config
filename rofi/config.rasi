@@ -1,5 +1,5 @@
 configuration {
-    modes:                      "drun,filebrowser,window,run,combi,workflow,tray";
+    modes:                      "drun,filebrowser,window,run,combi,workflow";
     combi-modes:                "workflow,drun";
     combi-display-format:       "{text}";
     drun-match-fields:          "name,generic,exec,categories,keywords";

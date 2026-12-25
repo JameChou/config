@@ -50,18 +50,19 @@ def tray_items():
             ))
             executable = Path(os.readlink(f"/proc/{pid}/exe")).name
             path = "/" + path if path else "/StatusNotifierItem"
-            props = bus.call_blocking(owner, path, PROPERTIES, "GetAll", "s", (ITEM,), timeout=1)
         except (dbus.DBusException, OSError, ValueError):
             # A tray item can disappear while the watcher list is being read.
             continue
+        # Querying every application's D-Bus properties delays the first frame.
+        app = APP_NAMES.get(executable.lower(), executable)
+        icon = "input-keyboard" if app == "Fcitx5" else app.lower()
         items.append({
             "pid": pid,
-            "class": APP_NAMES.get(executable.lower(), executable),
+            "class": app,
             "title": "Tray",
             "owner": owner,
             "path": path,
-            "menu": bool(props.get("ItemIsMenu")),
-            "icon": str(props.get("IconName") or executable.lower()),
+            "icon": icon,
         })
     return items
 
@@ -75,13 +76,22 @@ def main():
                 continue
             visible.add(item["pid"])
             identity = item["owner"] + item["path"]
-            print(f'{item["class"]} · Tray\0info\x1f{identity}\x1ficon\x1f{item["icon"]}')
+            print(f'{item["class"]} · Tray\0info\x1f{identity}\x1ficon\x1f{item["icon"]},application-default-icon')
     elif state == "1":
         identity = os.environ.get("ROFI_INFO")
         for item in tray_items():
             if item["owner"] + item["path"] == identity:
-                method = "ContextMenu" if item["menu"] else "Activate"
-                dbus.SessionBus().call_blocking(
+                # Only the selected app needs to answer a property request.
+                bus = dbus.SessionBus()
+                try:
+                    is_menu = bus.call_blocking(
+                        item["owner"], item["path"], PROPERTIES, "Get", "ss",
+                        (ITEM, "ItemIsMenu"), timeout=1,
+                    )
+                except dbus.DBusException:
+                    is_menu = False
+                method = "ContextMenu" if is_menu else "Activate"
+                bus.call_blocking(
                     item["owner"], item["path"], ITEM, method, "ii", (0, 0), timeout=2,
                 )
                 break

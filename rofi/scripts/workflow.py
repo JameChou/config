@@ -10,9 +10,6 @@ import subprocess
 import sys
 from urllib.parse import quote, urlencode
 
-from tray import tray_items, windows
-
-
 WORKFLOWS = {
     "close": ("Close window · close", "close window", "window-close"),
     "kill": ("Force quit · kill", "quit process", "process-stop"),
@@ -48,6 +45,8 @@ def lookup(query):
 
 
 def window_action(action, query):
+    from tray import tray_items, windows
+
     targets = []
     rows = []
     seen = set()
