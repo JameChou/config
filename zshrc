@@ -70,7 +70,7 @@ alias upsys='sudo pacman -Syyu && paru -Syyu && flatpak update'
 alias lockpc='swaylock -f -c 000000'
 
 # set the terminal proxy to link 7897 port
-alias all_proxy="export ALL_PROXY='socks5://127.0.0.1:7690'"
+alias all_proxy="export ALL_PROXY='socks5h://127.0.0.1:7690'"
 alias ssid-cli="/home/shinn/Software/ssid-linux-amd64/ssid-cli"
 # Auto remove never used package in ArchLinux system.
 alias autoremove="sudo pacman -Qtdq | sudo pacman -Rns -"
