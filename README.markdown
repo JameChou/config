@@ -87,4 +87,13 @@ wallpaper current          # 查看当前壁纸路径
 wallpaper --outputs eDP-1 set goku   # 只应用到指定输出；默认所有输出
 ```
 
-也可用环境变量 `WALLPAPER_OUTPUTS=eDP-1` 固定输出。切换默认使用从屏幕中心向外扩散的圆形动画（0.8 秒）；可用 `AWWW_TRANSITION`（如 `random`、`outer`、`wave`）、`AWWW_TRANSITION_POS`（如 `center`、`top-left`、`0.3,0.6`）和 `AWWW_TRANSITION_DURATION` 调整。登录时 Hyprland 会自动恢复上次选择的壁纸；Hyprlock 通过 `~/.local/state/wallpaper/current` 软链接跟随当前壁纸。新机器可将 `scripts/wallpaper` 链接到 `~/.local/bin/wallpaper`。
+用 FFmpeg 将 MP4 转为循环播放的动态 WebP。默认保留原视频，按原比例缩放到 2048×1152 以内，帧率为 30。输出写入壁纸库，已有同名文件时可以用 `--name` 另取名称。
+
+```bash
+wallpaper convert ~/Downloads/scene.mp4
+wallpaper --outputs eDP-1 convert ~/Downloads/scene.mp4 --name scene-15fps --fps 15 --apply
+```
+
+加上 `--apply` 会在转换完成后立即切换壁纸。动态 WebP 和 GIF 在电池供电时暂停，接电时如果所有屏幕都有平铺或全屏窗口也会暂停。切换到空工作区即可查看动画。
+
+也可用环境变量 `WALLPAPER_OUTPUTS=eDP-1` 固定输出。切换默认使用从屏幕中心向外扩散的圆形动画（0.8 秒）；可用 `AWWW_TRANSITION`（如 `random`、`outer`、`wave`）、`AWWW_TRANSITION_POS`（如 `center`、`top-left`、`0.3,0.6`）和 `AWWW_TRANSITION_DURATION` 调整。登录时 Hyprland 会通过 `~/.local/state/wallpaper/current` 自动恢复上次选择的壁纸。Hyprlock 读取同目录下的 `lock-background`，静态壁纸使用原图，动态 WebP 使用 ImageMagick 提取的首帧。新机器可将 `scripts/wallpaper` 链接到 `~/.local/bin/wallpaper`。

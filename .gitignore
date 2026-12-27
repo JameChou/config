@@ -1,6 +1,7 @@
 .DS_STORE
 tmux/plugins
 .nvimlog
+nvim.log
 yazi/plugins
 /hypr/theme-colors.local.conf
 /dunst/dunstrc.d/90-theme.conf

@@ -29,7 +29,7 @@ hl.bind(mainMod .. " + CONTROL + L", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mainMod .. " + CONTROL + J", hl.dsp.window.swap({ direction = "d" }))
 hl.bind(mainMod .. " + CONTROL + K", hl.dsp.window.swap({ direction = "u" }))
 
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("killall waybar || waybar"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd([[killall waybar || exec "$HOME/.config/waybar/scripts/start.sh"]]))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/scripts/laptop-keyboard.sh toggle"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + SHIFT + T",

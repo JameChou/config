@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick and apply awww wallpapers from ~/Pictures/wallpapers."""
+"""Convert videos and manage awww wallpapers from ~/Pictures/wallpapers."""
 
 import argparse
 import concurrent.futures
@@ -8,15 +8,18 @@ import hashlib
 import os
 from pathlib import Path
 import random as random_module
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
 WALLPAPER_DIR = Path(os.environ.get("WALLPAPER_DIR") or Path.home() / "Pictures/wallpapers")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
 CURRENT = STATE / "current"
+LOCK_BACKGROUND = STATE / "lock-background"
 THUMBS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wallpaper/thumbs"
 ROFI_THEME = ROOT / "rofi/wallpaper.rasi"
 EXTENSIONS = {
@@ -96,15 +99,57 @@ def ensure_daemon():
     return False
 
 
-def update_current_link(path):
-    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    pending = STATE / f".current-{os.getpid()}"
-    try:
-        pending.unlink()
-    except FileNotFoundError:
-        pass
+def is_animated_webp(path):
+    with path.open("rb") as source:
+        header = source.read(21)
+    # The VP8X feature flags use bit 1 to indicate animation.
+    return len(header) == 21 and header[12:16] == b"VP8X" and bool(header[20] & 2)
+
+
+def convert_video(source, fps, name):
+    source = Path(source).expanduser()
+    if not source.is_file() and not source.is_absolute():
+        source = WALLPAPER_DIR / source
+    if not source.is_file() or source.suffix.lower() != ".mp4":
+        raise ValueError(f"找不到 MP4 视频：{source}")
+    if not shutil.which("ffmpeg"):
+        raise FileNotFoundError("转换动态壁纸需要安装 FFmpeg")
+
+    # MotionBGS 等网站在文件名末尾附加分辨率，例如 abstract-dna.3840x2160.mp4。
+    stem = name or re.sub(r"\.\d+x\d+$", "", source.stem, flags=re.IGNORECASE)
+    stem = re.sub(r"\.webp$", "", stem, flags=re.IGNORECASE)
+    if not stem or stem.startswith(".") or Path(stem).name != stem:
+        raise ValueError("请用 --name 指定不含目录的壁纸名称")
+    WALLPAPER_DIR.mkdir(parents=True, exist_ok=True)
+    target = WALLPAPER_DIR / f"{stem}.webp"
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"壁纸已存在：{target}，请用 --name 指定新名称")
+
+    filters = (
+        f"fps={fps},scale=2048:1152:force_original_aspect_ratio=decrease:"
+        "force_divisible_by=2:reset_sar=1:flags=lanczos:out_color_matrix=bt601,format=yuv420p"
+    )
+    with tempfile.TemporaryDirectory(dir=WALLPAPER_DIR) as temp:
+        pending = Path(temp) / "animation.webp"
+        subprocess.run([
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-stats_period", "5", "-nostdin",
+            "-i", str(source.resolve()), "-map", "0:V:0", "-vf", filters,
+            "-c:v", "libwebp_anim", "-quality", "90", "-compression_level", "4",
+            "-loop", "0", str(pending),
+        ], check=True)
+        if not is_animated_webp(pending):
+            raise ValueError("未生成有效的动态 WebP，请检查视频是否包含多帧")
+        # Publish only a complete file and never overwrite a concurrent conversion.
+        os.link(pending, target)
+    return target
+
+
+def prepare_lock_background(path, pending):
+    # Hyprlock cannot decode animated WebP. Keep a full-size first frame for the lock screen.
+    if path.suffix.lower() == ".webp" and is_animated_webp(path):
+        subprocess.run(["magick", f"{path}[0]", f"png:{pending}"], check=True)
+        return
     pending.symlink_to(path.resolve())
-    pending.replace(CURRENT)
 
 
 def apply_wallpaper(path, outputs=None, transition=True):
@@ -128,12 +173,18 @@ def apply_wallpaper(path, outputs=None, transition=True):
         command += ["--transition-type", "none"]
     command.append(str(path))
 
-    result = subprocess.run(command, capture_output=True, text=True)
-    if result.returncode:
-        message = (result.stderr or result.stdout).strip() or result.returncode
-        print(f"设置壁纸失败：{message}", file=sys.stderr)
-        return False
-    update_current_link(path)
+    with tempfile.TemporaryDirectory(dir=STATE) as temp:
+        lock = Path(temp) / "lock-background"
+        current = Path(temp) / "current"
+        prepare_lock_background(path, lock)
+        current.symlink_to(path.resolve())
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode:
+            message = (result.stderr or result.stdout).strip() or result.returncode
+            print(f"设置壁纸失败：{message}", file=sys.stderr)
+            return False
+        lock.replace(LOCK_BACKGROUND)
+        current.replace(CURRENT)
     return True
 
 
@@ -265,6 +316,11 @@ def main():
     )
     commands = cli.add_subparsers(dest="command")
     commands.add_parser("pick", help="用 rofi 选择壁纸（默认）")
+    convert = commands.add_parser("convert", help="将 MP4 转为循环播放的 WebP，保存到壁纸库")
+    convert.add_argument("video", help="MP4 文件路径或壁纸库中的文件名")
+    convert.add_argument("--name", help="输出壁纸名称，可省略 .webp 扩展名")
+    convert.add_argument("--fps", type=int, choices=(15, 24, 30), default=30, help="帧率，默认 30")
+    convert.add_argument("--apply", action="store_true", help="转换完成后立即设置为壁纸")
     set_parser = commands.add_parser("set", help="按文件名或路径设置壁纸")
     set_parser.add_argument("name")
     commands.add_parser("next", help="切换到下一张壁纸")
@@ -279,6 +335,10 @@ def main():
     command = args.command or "pick"
 
     try:
+        if command == "convert":
+            path = convert_video(args.video, args.fps, args.name)
+            print(path)
+            return 0 if not args.apply or apply_wallpaper(path, outputs) else 1
         if command == "list":
             current = current_wallpaper()
             for image in wallpapers():
@@ -305,7 +365,7 @@ def main():
             return 0 if random_wallpaper(outputs) else 1
         if command == "restore":
             return 0 if restore_wallpaper(outputs) else 1
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
     return 1
