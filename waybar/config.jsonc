@@ -18,7 +18,9 @@
     "mpris",
     "privacy",
     "group/tools",
+    "group/metrics",
     "tray",
+    "bluetooth",
     "network",
     "pulseaudio",
     "backlight",
@@ -28,6 +30,7 @@
   ],
 
   "custom/theme": {
+    "icon-size": 14,
     "exec": "~/.config/waybar/scripts/current-theme.sh",
     "return-type": "json",
     "format": "󰏘",
@@ -98,17 +101,19 @@
     "modules": [
       "custom/tools",
       "cpu",
-      "memory",
-      "custom/temperature",
       "disk",
-      "bluetooth",
       "idle_inhibitor",
       "custom/update"
     ]
   },
   "custom/tools": {
+    "icon-size": 14,
     "format": "󰍜",
     "tooltip-format": "系统工具 · 点击展开或折叠"
+  },
+  "group/metrics": {
+    "orientation": "horizontal",
+    "modules": ["custom/temperature", "memory"]
   },
   "cpu": {
     "interval": 5,
@@ -119,12 +124,13 @@
   },
   "memory": {
     "interval": 5,
-    "format": "󰘚 {percentage}%",
+    "format": "<span font_family='JetBrainsMono Nerd Font' size='medium'>󰘚</span>  {percentage}<span size='small'>%</span>",
     "tooltip-format": "内存 {used:.1f} / {total:.1f} GiB",
     "states": { "warning": 75, "critical": 90 },
     "on-click": "kitty --title '系统监视器' btop"
   },
   "custom/temperature": {
+    "icon-size": 14,
     "exec": "~/.config/waybar/scripts/cpu-temp.sh",
     "return-type": "json",
     "format": "{}",
@@ -140,10 +146,13 @@
   "bluetooth": {
     "format": "󰂰",
     "format-disabled": "󰂲",
-    "format-connected": "󰂱",
-    "tooltip-format": "蓝牙 · {num_connections} 个连接",
-    "tooltip-format-disabled": "蓝牙已关闭",
-    "tooltip-format-connected": "{device_enumerate}",
+    "format-off": "󰂲",
+    "format-connected": "󰂱  {num_connections}",
+    "format-no-controller": "",
+    "tooltip-format": "蓝牙已开启 · 无已连接设备\n左键查看设备 · 右键打开终端",
+    "tooltip-format-disabled": "蓝牙已禁用 · 左键打开菜单",
+    "tooltip-format-off": "蓝牙已关闭 · 左键打开菜单",
+    "tooltip-format-connected": "蓝牙 · 已连接 {num_connections} 个设备\n{device_enumerate}\n左键查看设备 · 右键打开终端",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias} · {device_battery_percentage}%",
     "on-click": "~/.config/waybar/scripts/bluetooth-menu.sh",
@@ -156,6 +165,7 @@
     "tooltip-format-deactivated": "允许自动休眠 · 点击阻止"
   },
   "custom/update": {
+    "icon-size": 14,
     "exec": "~/.config/waybar/scripts/system-update.sh",
     "return-type": "json",
     "interval": 1800,
@@ -180,8 +190,8 @@
     "on-click": "kitty --title '网络设置' nmtui"
   },
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟",
+    "format": "<span font_family='JetBrainsMono Nerd Font' size='medium'>{icon}</span>  {volume}%",
+    "format-muted": "<span font_family='JetBrainsMono Nerd Font' size='medium'>󰖁</span>  {volume}%",
     "format-icons": {
       "default": ["󰕿", "󰖀", "󰕾"],
       "headphone": "󰋋",
@@ -194,7 +204,7 @@
     "on-scroll-down": "~/.config/waybar/scripts/volume-control.sh -o d"
   },
   "backlight": {
-    "format": "󰃠 {percent}%",
+    "format": "󰃠  {percent}%",
     "tooltip-format": "屏幕亮度 {percent}% · 滚动调节",
     "on-scroll-up": "~/.config/waybar/scripts/brightness-control.sh -o i",
     "on-scroll-down": "~/.config/waybar/scripts/brightness-control.sh -o d"
@@ -210,12 +220,14 @@
     "tooltip-format": "电量 {capacity}% · 健康度 {health}%\n{timeTo}\n功率 {power:.1f} W"
   },
   "custom/laptop-keyboard": {
+    "icon-size": 14,
     "exec": "~/.config/waybar/scripts/laptop-keyboard.sh status",
     "return-type": "json",
     "interval": 2,
     "on-click": "~/.config/waybar/scripts/laptop-keyboard.sh toggle"
   },
   "custom/power": {
+    "icon-size": 14,
     "format": "",
     "tooltip-format": "电源菜单",
     "on-click": "~/.config/waybar/scripts/power-menu.sh"

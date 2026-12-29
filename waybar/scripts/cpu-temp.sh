@@ -57,6 +57,8 @@ if [ "$temp" = "--" ]; then
   class=unavailable
 elif [ "$temp" -ge 80 ]; then
   class=critical
+elif [ "$temp" -ge 70 ]; then
+  class=warning
 else
   class=normal
 fi
@@ -64,4 +66,5 @@ fi
 tooltip="${model}\n时钟频率 ${cpu_frequency}\n温度 ${temp}°C / ${temp_f}°F"
 
 # module and tooltip
-printf '{"text":"%s %s°C","tooltip":"%s","class":"%s"}\n' "$thermo_icon" "$temp" "$tooltip" "$class"
+icon_markup="<span font_family='JetBrainsMono Nerd Font' size='medium'>$thermo_icon</span>"
+printf '{"text":"%s  %s","tooltip":"%s","class":"%s"}\n' "$icon_markup" "$temp<span size='small'>°C</span>" "$tooltip" "$class"

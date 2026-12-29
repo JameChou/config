@@ -54,6 +54,12 @@
 @define-color module-fg       @fg0;
 @define-color workspaces      @bg0;
 
+@define-color temperature-accent  @bright_orange;
+@define-color memory-accent       @bright_blue;
+@define-color network-accent      @bright_aqua;
+@define-color audio-accent        @bright_purple;
+@define-color brightness-accent   @bright_yellow;
+
 @define-color temperature     @bg0;
 @define-color memory          @bg1;
 @define-color cpu             @bg2;

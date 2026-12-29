@@ -54,6 +54,12 @@
 @define-color module-fg       @text;
 @define-color workspaces      @mantle;
 
+@define-color temperature-accent  @peach;
+@define-color memory-accent       @sapphire;
+@define-color network-accent      @teal;
+@define-color audio-accent        @mauve;
+@define-color brightness-accent   @yellow;
+
 @define-color temperature     @mantle;
 @define-color memory          @base;
 @define-color cpu             @surface0;

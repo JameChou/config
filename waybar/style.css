@@ -6,8 +6,9 @@
   margin: 0;
   padding: 0;
   border: none;
-  font-family: "JetBrainsMono Nerd Font", "PingFang SC", sans-serif;
+  font-family: "SF Pro Text", "JetBrainsMono Nerd Font", "PingFang SC", sans-serif;
   font-size: 12px;
+  font-weight: 500;
 }
 
 window#waybar {
@@ -57,6 +58,7 @@ window#waybar > box {
   background-image: none;
   box-shadow: none;
   color: alpha(@main-fg, 0.72);
+  font-weight: 600;
 }
 
 #workspaces button.active {
@@ -88,6 +90,7 @@ window#waybar.empty #window {
   border-radius: 5px;
   background: @time;
   font-weight: bold;
+  font-feature-settings: "tnum";
 }
 
 #clock .calendar-today {
@@ -96,6 +99,7 @@ window#waybar.empty #window {
 
 #mpris,
 #tray,
+#bluetooth,
 #network,
 #pulseaudio,
 #backlight,
@@ -120,6 +124,49 @@ window#waybar.empty #window {
 
 #tools .drawer-child {
   color: alpha(@main-fg, 0.86);
+}
+
+#metrics {
+  margin: 1px 0;
+  padding: 0 2px;
+  border-radius: 5px;
+  background: @workspaces;
+}
+
+#custom-temperature,
+#memory {
+  padding: 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+#custom-temperature {
+  color: @temperature-accent;
+}
+
+#memory {
+  color: @memory-accent;
+  border-left: 1px solid alpha(@main-br, 0.14);
+}
+
+#bluetooth {
+  color: @memory-accent;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+#network {
+  color: @network-accent;
+}
+
+#pulseaudio {
+  color: @audio-accent;
+  font-feature-settings: "tnum";
+}
+
+#backlight {
+  color: @brightness-accent;
 }
 
 #tools.expanded #custom-tools,
@@ -152,6 +199,7 @@ window#waybar.empty #window {
 
 #cpu.warning,
 #memory.warning,
+#custom-temperature.warning,
 #disk.warning,
 #battery.warning:not(.charging),
 #network.linked,
@@ -171,6 +219,7 @@ window#waybar.empty #window {
 
 #pulseaudio.muted,
 #bluetooth.disabled,
+#bluetooth.off,
 #custom-temperature.unavailable {
   color: alpha(@main-fg, 0.6);
 }
@@ -178,6 +227,7 @@ window#waybar.empty #window {
 #workspaces button:hover:not(.active):not(.urgent),
 #custom-theme:hover,
 #custom-tools:hover,
+#memory:hover,
 #mpris:hover,
 #network:hover,
 #pulseaudio:hover,
