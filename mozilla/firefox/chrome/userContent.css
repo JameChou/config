@@ -8,7 +8,11 @@
 /* Tridactyl's iframe inherits full-page zoom, including the page's width. */
 iframe#cmdline_iframe[src^="moz-extension://"][src$="/static/commandline.html"] {
   zoom: calc(1 / var(--tridactyl-page-zoom, 1)) !important;
-  width: calc(100% * var(--tridactyl-page-zoom, 1)) !important;
+  width: 100% !important;
+}
+
+iframe#cmdline_iframe[src^="moz-extension://"][src$="/static/commandline.html"][data-tridactyl-fixed]:not(.hidden) {
+  height: var(--tridactyl-frame-height) !important;
 }
 
 @-moz-document url-prefix("moz-extension://") {
