@@ -7,3 +7,8 @@ bind --mode=ex <C-p> ex.prev_completion
 bind --mode=ex <C-n> ex.next_completion
 unbind --mode=ex <Tab>
 unbind --mode=ex <S-Tab>
+
+set searchurls.gh https://github.com/search?q=%s
+set searchurls.aw https://wiki.archlinux.org/index.php?search=%s
+set searchurls.yt https://www.youtube.com/results?search_query=%s
+set searchurls.go https://www.google.com/search?client=firefox-b-d&q=%s
