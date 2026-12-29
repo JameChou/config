@@ -30,6 +30,12 @@ hl.bind(mainMod .. " + CONTROL + J", hl.dsp.window.swap({ direction = "d" }))
 hl.bind(mainMod .. " + CONTROL + K", hl.dsp.window.swap({ direction = "u" }))
 
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd([[killall waybar || exec "$HOME/.config/waybar/scripts/start.sh"]]))
+hl.bind(mainMod .. " + B", function()
+  local window = hl.get_active_window()
+  if window and (window.class == "firefox" or window.class == "firefox-blur") then
+    hl.dispatch(hl.dsp.window.tag({ tag = "firefox-blur" }))
+  end
+end)
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/scripts/laptop-keyboard.sh toggle"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + SHIFT + T",

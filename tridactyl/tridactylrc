@@ -1,0 +1,8 @@
+bind --mode=insert <C-i> editor
+set editorcmd /usr/bin/kitty --class tridactyl-editor -e /usr/bin/nvim -n -i NONE -c 'setlocal nofixendofline' '+normal!%lGzv%c|' -- '%f'
+
+bind : js -rc commandline.js
+bind --mode=ex <C-p> ex.prev_completion
+bind --mode=ex <C-n> ex.next_completion
+unbind --mode=ex <Tab>
+unbind --mode=ex <S-Tab>

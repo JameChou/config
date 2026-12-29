@@ -26,6 +26,27 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "firefox-solid",
+  match = { class = "^firefox(-blur)?$" },
+  no_blur = true,
+})
+
+hl.window_rule({
+  name = "firefox-blur",
+  match = { class = "^firefox(-blur)?$", tag = "firefox-blur" },
+  no_blur = false,
+  opacity = "0.90",
+})
+
+hl.window_rule({
+  name = "tridactyl-editor",
+  match = { class = "^tridactyl-editor$" },
+  float = true,
+  size = { "70%", "65%" },
+  center = true,
+})
+
+hl.window_rule({
   name = "fix-xwayland-drags",
   match = {
     class = "^$",
