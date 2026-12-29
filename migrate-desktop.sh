@@ -60,6 +60,11 @@ if not (config / "nvim/lua/shinn/configs/theme.lua").is_file():
     print("Neovim 主题联动需要同步独立的 ~/.config/nvim 仓库。")
 if not (home / ".oh-my-zsh/oh-my-zsh.sh").is_file():
     print("缺少 Oh My Zsh，使用仓库 zshrc 前请先安装。")
+plugin_root = Path(os.environ.get("TMUX_PLUGIN_MANAGER_PATH") or config / "tmux/plugins")
+for plugin in ("tpm/tpm", "tokyo-night-tmux/tokyo-night.tmux", "tmux-gruvbox/gruvbox-tpm.tmux"):
+    if not (plugin_root / plugin).is_file():
+        print("缺少 tmux 插件", plugin_root / plugin)
+        print("安装 TPM 后运行：", plugin_root / "tpm/bin/install_plugins")
 
 pending, conflicts = {}, []
 for path, target in links.items():

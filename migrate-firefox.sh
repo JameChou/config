@@ -64,7 +64,9 @@ def plan(dest, source=None, content=None):
     if source is not None:
         if not source.is_file():
             parser.error(f"缺少仓库文件：{source}")
-        if dest.is_symlink() and dest.resolve() == source:
+        # The profile's chrome directory may already point into this repo.
+        # Replacing its children would replace the source with a self-link.
+        if dest.resolve() == source.resolve():
             return
     elif dest.is_file() and dest.read_text() == content:
         return

@@ -1,3 +1,4 @@
+bind <C-i> editor
 bind --mode=insert <C-i> editor
 set editorcmd /usr/bin/kitty --class tridactyl-editor -e /usr/bin/nvim -n -i NONE -c 'setlocal nofixendofline' '+normal!%lGzv%c|' -- '%f'
 

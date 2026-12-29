@@ -146,6 +146,16 @@ def refresh_tmux():
     if not tmux:
         return []
 
+    plugin_root = Path(os.environ.get("TMUX_PLUGIN_MANAGER_PATH") or
+                       Path.home() / ".config/tmux/plugins")
+    plugin = {
+        "default": "tokyo-night-tmux/tokyo-night.tmux",
+        "gruvbox-dark": "tmux-gruvbox/gruvbox-tpm.tmux",
+    }[current_theme()]
+    if not (plugin_root / plugin).is_file():
+        return [f"tmux: Missing theme plugin: {plugin_root / plugin}. "
+                f"Run {plugin_root / 'tpm/bin/install_plugins'} and select the theme again."]
+
     socket_dir = Path(os.environ.get("TMUX_TMPDIR") or "/tmp") / f"tmux-{os.getuid()}"
     sockets = set(socket_dir.glob("*"))
     active = os.environ.get("TMUX")

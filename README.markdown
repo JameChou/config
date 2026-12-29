@@ -49,6 +49,10 @@ desktop-theme set default
 
 切换时 tmux 状态栏即时刷新，Zsh 在下一次显示提示符时更新。部署前已经打开的 Zsh 可以运行 `source ~/Documents/config/oh-my-posh/desktop-theme.zsh` 载入主题支持。tmux 的两套主题都由 TPM 管理。
 
+`tmux/plugins/` 不随 Git 同步。新机器需要先安装 TPM，再运行 `~/.config/tmux/plugins/tpm/bin/install_plugins` 安装配置中列出的插件（包括 `egel/tmux-gruvbox`）。迁移脚本会检查插件是否缺失，主题切换时也会报告缺失的主题插件。
+
+Firefox 使用 `./migrate-firefox.sh` 部署；已有 `chrome/` 目录链接到本仓库时会保留其中的源文件。Ctrl+I 在普通模式和输入模式调用 Kitty 中的 Neovim，编辑后用 `:wq` 返回网页。需要安装 Tridactyl 扩展和原生组件；启动后运行 `:source` 加载配置，再用 `:native` 检查连接。浏览器内部页面不支持这些网页快捷键。
+
 Fcitx5 候选窗口随主题切换，默认使用已安装的 `catppuccin-mocha-blue`，Gruvbox 使用仓库里的金色高亮主题。Yazi 通过 `yazi/theme.toml` 软链接读取当前主题；已经打开的 Yazi 按 `, t` 重新加载主题，新打开的窗口会自动使用当前主题。两套主题下 Kitty 的不透明度为 `0.85`。Gruvbox 的 Kitty 背景是 `#1d2021`，在其中打开 Neovim 时，编辑区使用实色 `#282828`。
 
 新机器可将 `scripts/desktop-theme` 链接到 `~/.local/bin/desktop-theme`。Hyprland 启动时会初始化主题链接，也可运行 `desktop-theme init` 手动初始化。主题文件在 `themes/`，当前选择保存在 `${XDG_STATE_HOME:-~/.local/state}/desktop-theme/current`。Neovim 通过自己的 `shinn.configs.theme` 模块读取同一个主题入口。
