@@ -9,6 +9,13 @@ local theme = load_theme and load_theme() or {
   shadow = "rgba(1a1a1aee)",
 }
 
+-- Waybar 与 Kitty 共用 Hyprland 的背景模糊参数。
+hl.layer_rule({
+  name = "waybar-blur",
+  match = { namespace = "^waybar$" },
+  blur = true,
+})
+
 hl.config({
   general = {
     gaps_in = 2,

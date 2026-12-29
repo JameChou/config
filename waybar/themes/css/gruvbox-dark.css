@@ -41,6 +41,7 @@
 @define-color shadow          shade(@bg0_h, 0.5);
 @define-color main-fg         @fg0;
 @define-color main-bg         @bg0_h;
+@define-color glass-base      @bg0_h;
 @define-color main-br         @fg0;
 
 @define-color active-bg       @yellow;

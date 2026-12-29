@@ -13,7 +13,7 @@
     "hyprland/workspaces",
     "hyprland/window"
   ],
-  "modules-center": ["clock"],
+  "modules-center": ["group/calendar"],
   "modules-right": [
     "mpris",
     "privacy",
@@ -55,9 +55,19 @@
       "^(.*) - Visual Studio Code$": "$1"
     }
   },
+  "group/calendar": {
+    "orientation": "horizontal",
+    "modules": ["clock", "custom/lunar"]
+  },
+  "custom/lunar": {
+    "exec": "node ~/.config/waybar/scripts/lunar.js",
+    "interval": 5,
+    "icon-size": 14,
+    "tooltip": false
+  },
   "clock": {
-    "interval": 30,
-    "format": "{:%H:%M  ·  %m-%d}",
+    "interval": 5,
+    "format": "{:%Y年%m月%d日}",
     "tooltip-format": "<b>{:%Y-%m-%d %A}</b>\n\n<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",

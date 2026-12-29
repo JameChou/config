@@ -41,6 +41,7 @@
 @define-color shadow          shade(@crust, 0.5);
 @define-color main-fg         @text;
 @define-color main-bg         @crust;
+@define-color glass-base      @base;
 @define-color main-br         @text;
 
 @define-color active-bg       @lavender;

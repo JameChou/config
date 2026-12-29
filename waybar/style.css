@@ -1,6 +1,8 @@
 @import "theme.css";
 @import "theme-active.css";
 
+@define-color glass-panel alpha(@main-fg, 0.05);
+
 * {
   min-height: 0;
   margin: 0;
@@ -12,7 +14,7 @@
 }
 
 window#waybar {
-  background: @main-bg;
+  background-color: alpha(@glass-base, 0.85);
   color: @main-fg;
 }
 
@@ -41,12 +43,12 @@ window#waybar > box {
 #custom-theme {
   margin: 1px 2px 1px 0;
   color: @active-bg;
-  background: @workspaces;
+  background: @glass-panel;
 }
 
 #workspaces {
   margin: 1px 3px 1px 0;
-  background: @workspaces;
+  background: @glass-panel;
   border-radius: 5px;
 }
 
@@ -84,13 +86,20 @@ window#waybar.empty #window {
   padding: 0;
 }
 
-#clock {
+#calendar {
   margin: 2px 0;
   padding: 0 10px;
   border-radius: 5px;
-  background: @time;
+  background: alpha(@main-fg, 0.09);
   font-weight: bold;
   font-feature-settings: "tnum";
+}
+
+#clock,
+#custom-lunar {
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  padding: 0 3px;
 }
 
 #clock .calendar-today {
@@ -118,7 +127,7 @@ window#waybar.empty #window {
 
 #tools {
   margin: 1px 0;
-  background: @workspaces;
+  background: @glass-panel;
   border-radius: 5px;
 }
 
@@ -130,7 +139,7 @@ window#waybar.empty #window {
   margin: 1px 0;
   padding: 0 2px;
   border-radius: 5px;
-  background: @workspaces;
+  background: @glass-panel;
 }
 
 #custom-temperature,
@@ -188,7 +197,7 @@ window#waybar.empty #window {
 
 #battery {
   padding: 0 7px;
-  background: @workspaces;
+  background: @glass-panel;
   font-weight: bold;
 }
 
