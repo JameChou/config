@@ -65,6 +65,7 @@ def select_theme(name):
             raise FileNotFoundError(f"Theme file missing: {profile / filename}")
     for link, filename in LINKS.items():
         link_to(link, CURRENT / filename)
+    link_to(ROOT / "hypr/lock-background", STATE.parent / "wallpaper/lock-background")
     link_to(CURRENT, profile)
 
 

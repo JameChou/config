@@ -23,6 +23,19 @@
 └── zathura    -> pdf以及epub游览器配置
 ```
 
+## 迁移到另一台电脑
+
+将仓库放在 `~/Documents/config`，先运行检查，再初始化本机状态。
+
+```bash
+./migrate-desktop.sh --dry-run
+./migrate-desktop.sh
+```
+
+默认保留已有主题，新机器使用 `default`。用 `--theme gruvbox-dark` 指定主题。若已有独立配置，检查冲突列表后可加 `--replace`，脚本会先把冲突文件或目录移动到家目录下的 `desktop-backup-*`。这也包括已有的 `.zshrc` 和 tmux 配置目录。要同时迁移 Firefox，先完全退出浏览器，再加 `--firefox`。
+
+脚本依赖 Bash 和 Python 3。壁纸文件需自行放入 `~/Pictures/wallpapers`，Neovim 配置需单独同步。Hyprlock 通过 `~/.config/hypr/lock-background` 链接读取当前机器的壁纸状态。
+
 ## 手动切换主题
 
 按 `Super + Shift + T`（本机映射为左 Alt）或点击 Waybar 左侧的主题按钮，可以在当前默认外观和 Gruvbox Dark 之间切换。默认主题为桌面的 Catppuccin Mocha、Neovim 的 Kanagawa、Zsh 的 Catppuccin、tmux 的 Tokyo Night 和 Yazi 的 Catppuccin Mocha。Hyprlock 在下次锁屏时取用所选配色。

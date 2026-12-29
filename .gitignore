@@ -4,6 +4,7 @@ tmux/plugins
 nvim.log
 yazi/plugins
 /hypr/theme-colors.local.conf
+/hypr/lock-background
 /dunst/dunstrc.d/90-theme.conf
 /kitty/active-theme.conf
 /rofi/theme-active.rasi
